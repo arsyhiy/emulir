@@ -1,5 +1,12 @@
 #pragma once
 
+#include <cstdint>
+
+// Включаем C заголовок для i8080.
+extern "C" {
+#include "i8080.h"
+}
+
 namespace homecomputer {
 
 class Bus;
@@ -10,10 +17,18 @@ public:
 
     void reset();
     void step();
-
+    
+    // Шина памяти (доступ для callbacks).
+    Bus& getBus() { return bus_; }
+    
+    // Доступ к шине для callbacks.
+    friend uint8_t cpu_read_byte(void*, uint16_t);
+    friend void cpu_write_byte(void*, uint16_t, uint8_t);
+    friend uint8_t cpu_port_in(void*, uint8_t);
+    friend void cpu_port_out(void*, uint8_t, uint8_t);
 private:
     Bus& bus_;
-    // Здесь будет структура i8080_t из third_party/8080/i8080.h.
+    i8080 cpu_;  // Структура 8080 процессора.
 };
 
 } // namespace homecomputer

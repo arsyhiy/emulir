@@ -1,5 +1,7 @@
 #include "hardware/machine.hpp"
 
+#include <cstdio>
+
 namespace homecomputer {
 
 Machine::Machine()
@@ -75,6 +77,47 @@ void Machine::keyUp(std::uint8_t code)
 const std::uint32_t* Machine::framebuffer() const noexcept
 {
     return video_.framebuffer().data();
+}
+
+bool Machine::loadROM(const char* filepath, std::uint16_t address)
+{
+    // ROM загружается как программа, но запись в ROM-область игнорируется.
+    return loadProgram(filepath, address);
+}
+bool Machine::loadProgram(const char* filepath, std::uint16_t address)
+{
+    std::FILE* file = std::fopen(filepath, "rb");
+    if (!file) {
+        return false;
+    }
+
+    std::fseek(file, 0, SEEK_END);
+    long size = std::ftell(file);
+    std::fseek(file, 0, SEEK_SET);
+
+    if (size <= 0 || address + size > 65536) {
+        std::fclose(file);
+        return false;
+    }
+
+    std::uint8_t* memory = bus_.getMemoryRaw();
+    if (std::fread(memory + address, 1, size, file) != static_cast<std::size_t>(size)) {
+        std::fclose(file);
+        return false;
+    }
+
+    std::fclose(file);
+    return true;
+}
+
+std::uint8_t* Machine::getMemory() noexcept
+{
+    return bus_.getMemoryRaw();
+}
+
+const std::uint8_t* Machine::getVideoMemory() const noexcept
+{
+    return bus_.videoMemory();
 }
 
 } // namespace homecomputer

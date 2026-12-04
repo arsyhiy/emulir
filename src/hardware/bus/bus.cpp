@@ -89,4 +89,9 @@ const std::uint8_t* Bus::videoMemory() const noexcept
     return memory_.data() + 0xF000;
 }
 
+std::uint8_t* Bus::getMemoryRaw() noexcept
+{
+    return memory_.data();
+}
+
 } // namespace homecomputer

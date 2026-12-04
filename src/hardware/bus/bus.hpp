@@ -27,6 +27,7 @@ public:
                  Timer* timer, Sound* sound, InterruptController* interrupts);
 
     [[nodiscard]] std::uint8_t* videoMemory() noexcept;
+    [[nodiscard]] std::uint8_t* getMemoryRaw() noexcept;
     [[nodiscard]] const std::uint8_t* videoMemory() const noexcept;
 
 private:

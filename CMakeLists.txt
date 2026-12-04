@@ -18,7 +18,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(8080-computer
     src/main.cpp
-
+    src/bootstrap.cpp
+    src/text_screen.cpp
+    src/basic.cpp
     src/hardware/machine.cpp
     src/hardware/cpu/cpu.cpp
     src/hardware/bus/bus.cpp

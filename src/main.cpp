@@ -1,11 +1,15 @@
-
 #include "hardware/machine.hpp"
+#include "text_screen.hpp"
+#include "basic.hpp"
 
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_syswm.h>
 
 #include <cstdint>
 #include <exception>
 #include <iostream>
+#include <string>
+#include <cstring>
 
 namespace {
 
@@ -14,28 +18,6 @@ constexpr int SCREEN_HEIGHT = 320;
 constexpr int WINDOW_SCALE = 2;
 
 constexpr std::uint32_t FRAME_DELAY = 16;
-
-std::uint8_t translateKey(SDL_Keycode key)
-{
-    // Обычные ASCII-клавиши.
-    if (key >= 0 && key <= 0xFF) {
-        return static_cast<std::uint8_t>(key);
-    }
-
-    // Специальные клавиши.
-    switch (key) {
-        case SDLK_RETURN:    return 0x0D;
-        case SDLK_BACKSPACE: return 0x08;
-        case SDLK_TAB:       return 0x09;
-        case SDLK_ESCAPE:    return 0x1B;
-        case SDLK_UP:        return 0x80;
-        case SDLK_DOWN:      return 0x81;
-        case SDLK_LEFT:      return 0x82;
-        case SDLK_RIGHT:     return 0x83;
-        case SDLK_SPACE:     return 0x20;
-        default:             return 0;
-    }
-}
 
 } // namespace
 
@@ -111,100 +93,90 @@ int main(int argc, char* argv[])
 
         // 5. Создание виртуального компьютера.
         homecomputer::Machine machine;
-
+        
+        // Загружаем ROM (bootstrap)
+        machine.loadROM("firmware/boot/bootstrap.bin", 0x0000);
         machine.powerOn();
 
-        std::cout << "8080 Home Computer v0.1\n";
-        std::cout << "CPU: Intel 8080\n";
-        std::cout << "Video: 640x320\n";
-        std::cout << "Press ESC to exit.\n";
+        // Инициализируем BASIC интерпретатор.
+        homecomputer::BasicInterpreter basic(machine);
+        basic.init();
 
-        // 6. Основной цикл.
+        // 6. Основной цикл с обновлением фреймов.
         bool running = true;
+        std::string input;
+        bool first_prompt = true;
+        
+        SDL_StartTextInput();  // Включаем текстовый ввод
 
-        while (running && machine.isRunning()) {
-            const Uint64 frameStart = SDL_GetTicks64();
-
+        while (running) {
+            // Показываем приглашение один раз
+            if (first_prompt) {
+                basic.showPrompt();
+                first_prompt = false;
+            }
+            
+            // Обработка SDL2 событий (неблокирующие).
             SDL_Event event;
-
-            // Обработка событий SDL2.
             while (SDL_PollEvent(&event)) {
                 switch (event.type) {
                     case SDL_QUIT:
                         running = false;
                         break;
-
+                    
+                    case SDL_TEXTINPUT:
+                        input += event.text.text;
+                        break;
+                    
                     case SDL_KEYDOWN:
-                        if (event.key.repeat == 0) {
-                            if (event.key.keysym.sym == SDLK_ESCAPE) {
-                                running = false;
-                                break;
+                        if (event.key.keysym.sym == SDLK_RETURN || event.key.keysym.sym == SDLK_KP_ENTER) {
+                            std::cout << input << "\n";
+                            basic.executeCommand(input);
+                            input.clear();
+                            basic.showPrompt();
+                        } else if (event.key.keysym.sym == SDLK_BACKSPACE) {
+                            if (!input.empty()) {
+                                input.pop_back();
+                                std::cout << "\b \b";
+                                std::cout.flush();
                             }
-
-                            const auto code =
-                                translateKey(event.key.keysym.sym);
-
-                            if (code != 0) {
-                                machine.keyDown(code);
-                            }
+                        } else if (event.key.keysym.sym == SDLK_d && (event.key.keysym.mod & KMOD_CTRL)) {
+                            // Ctrl+D = выход
+                            running = false;
                         }
-                        break;
-
-                    case SDL_KEYUP: {
-                        const auto code =
-                            translateKey(event.key.keysym.sym);
-
-                        if (code != 0) {
-                            machine.keyUp(code);
-                        }
-                        break;
-                    }
-
-                    default:
                         break;
                 }
             }
-
-            if (!running) {
-                break;
-            }
-
-            // 7. Выполнение виртуального компьютера.
-            machine.run(2000);
-
-            // 8. Обновление видеоподсистемы.
+            
+            // Обновляем видео каждый фрейм.
             machine.render();
-
-            // 9. Передача framebuffer в SDL2.
+            
+            // Передаём framebuffer в SDL2.
             SDL_UpdateTexture(
                 screen,
                 nullptr,
                 machine.framebuffer(),
                 SCREEN_WIDTH * static_cast<int>(sizeof(std::uint32_t))
             );
-
-            // 10. Отображение кадра.
+            
+            // Отображаем кадр.
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderClear(renderer);
-
+            
             SDL_RenderCopy(
                 renderer,
                 screen,
                 nullptr,
                 nullptr
             );
-
+            
             SDL_RenderPresent(renderer);
-
-            // Ограничение частоты кадров при отключённом VSync.
-            const Uint64 elapsed = SDL_GetTicks64() - frameStart;
-
-            if (elapsed < FRAME_DELAY) {
-                SDL_Delay(
-                    static_cast<Uint32>(FRAME_DELAY - elapsed)
-                );
-            }
+            
+            // Небольшая задержка для экономии CPU
+            SDL_Delay(16);
         }
+        
+        SDL_StopTextInput();
 
         // 11. Остановка виртуального компьютера.
         machine.powerOff();

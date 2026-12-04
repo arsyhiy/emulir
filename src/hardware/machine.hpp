@@ -27,9 +27,13 @@ namespace homecomputer {
     void run(std::size_t instructionCount);
     void updateDevices();
     void render();
-
     void keyDown(std::uint8_t code);
     void keyUp(std::uint8_t code);
+    [[nodiscard]] bool loadROM(const char* filepath, std::uint16_t address);
+    [[nodiscard]] bool loadProgram(const char* filepath, std::uint16_t address);
+    [[nodiscard]] std::uint8_t* getMemory() noexcept;
+    [[nodiscard]] const std::uint8_t* getVideoMemory() const noexcept;
+
 
     [[nodiscard]] const std::uint32_t* framebuffer() const noexcept;
 
