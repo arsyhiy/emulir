@@ -1,0 +1,42 @@
+#pragma once
+
+#include "hardware/bus/bus.hpp"
+#include "hardware/cpu/cpu.hpp"
+#include "hardware/input/keyboard.hpp"
+#include "hardware/interrupt/interrupt.hpp"
+#include "hardware/sound/sound.hpp"
+#include "hardware/storage/storage.hpp"
+#include "hardware/timer/timer.hpp"
+#include "hardware/video/video.hpp"
+
+#include <cstddef>
+
+namespace homecomputer {
+
+class Machine {
+public:
+    Machine();
+
+    void powerOn();
+    void powerOff();
+    [[nodiscard]] bool isRunning() const noexcept;
+
+    // Пока один шаг = одна инструкция CPU; позднее заменим на бюджет тактов.
+    void run(std::size_t instructionCount);
+    void updateDevices();
+    void render();
+
+private:
+    Bus bus_;
+    CPU cpu_;
+    Video video_;
+    Keyboard keyboard_;
+    Storage storage_;
+    Sound sound_;
+    Timer timer_;
+    InterruptController interrupts_;
+
+    bool running_{false};
+};
+
+} // namespace homecomputer

@@ -1,0 +1,92 @@
+#include "hardware/bus/bus.hpp"
+
+#include "hardware/input/keyboard.hpp"
+#include "hardware/interrupt/interrupt.hpp"
+#include "hardware/sound/sound.hpp"
+#include "hardware/storage/storage.hpp"
+#include "hardware/timer/timer.hpp"
+#include "hardware/video/video.hpp"
+
+namespace homecomputer {
+
+Bus::Bus()
+{
+    memory_.fill(0x00);
+    ports_.fill(0x00);
+}
+
+std::uint8_t Bus::read(std::uint16_t address) const
+{
+    return memory_[address];
+}
+
+void Bus::write(std::uint16_t address, std::uint8_t value)
+{
+    // ROM: 0000-2FFF. Запись игнорируется.
+    if (address < 0x3000) {
+        return;
+    }
+
+    memory_[address] = value;
+}
+
+std::uint8_t Bus::input(std::uint8_t port)
+{
+    switch (port) {
+    case 0x00: return keyboard_ ? keyboard_->status() : ports_[port];
+    case 0x01: return keyboard_ ? keyboard_->readKey() : ports_[port];
+    case 0x10: return video_ ? video_->status() : ports_[port];
+    case 0x20: return storage_ ? storage_->status() : ports_[port];
+    case 0x30: return timer_ ? timer_->read() : ports_[port];
+    default:   return ports_[port];
+    }
+}
+
+void Bus::output(std::uint8_t port, std::uint8_t value)
+{
+    ports_[port] = value;
+
+    switch (port) {
+    case 0x10:
+        if (video_) video_->writeControl(value);
+        break;
+    case 0x20:
+        if (storage_) storage_->command(value);
+        break;
+    case 0x30:
+        if (timer_) timer_->write(value);
+        break;
+    case 0x40:
+        if (sound_) sound_->write(value);
+        break;
+    default:
+        break;
+    }
+
+    if (interrupts_) {
+        interrupts_->onPortWrite(port, value);
+    }
+}
+
+void Bus::connect(Keyboard* keyboard, Video* video, Storage* storage,
+                  Timer* timer, Sound* sound, InterruptController* interrupts)
+{
+    keyboard_ = keyboard;
+    video_ = video;
+    storage_ = storage;
+    timer_ = timer;
+    sound_ = sound;
+    interrupts_ = interrupts;
+}
+
+std::uint8_t* Bus::videoMemory() noexcept
+{
+    return memory_.data() + 0xF000;
+}
+
+const std::uint8_t* Bus::videoMemory() const noexcept
+{
+    return memory_.data() + 0xF000;
+}
+
+} // namespace homecomputer

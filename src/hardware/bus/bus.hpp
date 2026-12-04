@@ -1,0 +1,44 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace homecomputer {
+
+class Memory;
+class Keyboard;
+class Video;
+class Storage;
+class Timer;
+class Sound;
+class InterruptController;
+
+class Bus {
+public:
+    Bus();
+
+    [[nodiscard]] std::uint8_t read(std::uint16_t address) const;
+    void write(std::uint16_t address, std::uint8_t value);
+
+    [[nodiscard]] std::uint8_t input(std::uint8_t port);
+    void output(std::uint8_t port, std::uint8_t value);
+
+    void connect(Keyboard* keyboard, Video* video, Storage* storage,
+                 Timer* timer, Sound* sound, InterruptController* interrupts);
+
+    [[nodiscard]] std::uint8_t* videoMemory() noexcept;
+    [[nodiscard]] const std::uint8_t* videoMemory() const noexcept;
+
+private:
+    std::array<std::uint8_t, 65536> memory_{};
+    std::array<std::uint8_t, 256> ports_{};
+
+    Keyboard* keyboard_{nullptr};
+    Video* video_{nullptr};
+    Storage* storage_{nullptr};
+    Timer* timer_{nullptr};
+    Sound* sound_{nullptr};
+    InterruptController* interrupts_{nullptr};
+};
+
+} // namespace homecomputer
