@@ -6,12 +6,15 @@ project(8080HomeComputer
     LANGUAGES C CXX
 )
 
+find_package(SDL2 REQUIRED)
+
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
 
 add_executable(8080-computer
     src/main.cpp
@@ -43,6 +46,8 @@ target_include_directories(8080-computer PRIVATE
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/third_party/8080
 )
+
+target_link_libraries(8080-computer PRIVATE SDL2::SDL2)
 
 if(MSVC)
     target_compile_options(8080-computer PRIVATE /W4)

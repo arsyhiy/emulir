@@ -9,12 +9,14 @@
 #include "hardware/timer/timer.hpp"
 #include "hardware/video/video.hpp"
 
+#include <cstdint>
+
 #include <cstddef>
 
 namespace homecomputer {
 
-class Machine {
-public:
+  class Machine {
+  public:
     Machine();
 
     void powerOn();
@@ -26,7 +28,12 @@ public:
     void updateDevices();
     void render();
 
-private:
+    void keyDown(std::uint8_t code);
+    void keyUp(std::uint8_t code);
+
+    [[nodiscard]] const std::uint32_t* framebuffer() const noexcept;
+
+  private:
     Bus bus_;
     CPU cpu_;
     Video video_;
@@ -37,6 +44,6 @@ private:
     InterruptController interrupts_;
 
     bool running_{false};
-};
+  };
 
 } // namespace homecomputer

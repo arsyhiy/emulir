@@ -12,7 +12,14 @@ Machine::Machine()
       timer_{},
       interrupts_{}
 {
-    bus_.connect(&keyboard_, &video_, &storage_, &timer_, &sound_, &interrupts_);
+    bus_.connect(
+        &keyboard_,
+        &video_,
+        &storage_,
+        &timer_,
+        &sound_,
+        &interrupts_
+    );
 }
 
 void Machine::powerOn()
@@ -53,6 +60,21 @@ void Machine::updateDevices()
 void Machine::render()
 {
     video_.render();
+}
+
+void Machine::keyDown(std::uint8_t code)
+{
+    keyboard_.keyDown(code);
+}
+
+void Machine::keyUp(std::uint8_t code)
+{
+    keyboard_.keyUp(code);
+}
+
+const std::uint32_t* Machine::framebuffer() const noexcept
+{
+    return video_.framebuffer().data();
 }
 
 } // namespace homecomputer
