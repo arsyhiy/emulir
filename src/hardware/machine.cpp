@@ -4,6 +4,26 @@
 
 namespace homecomputer {
 
+// Machine::Machine()
+//     : bus_{},
+//       cpu_{bus_},
+//       video_{bus_},
+//       keyboard_{},
+//       storage_{},
+//       sound_{},
+//       timer_{},
+//       interrupts_{}
+// {
+//     bus_.connect(
+//         &keyboard_,
+//         &video_,
+//         &storage_,
+//         &timer_,
+//         &sound_,
+//         &interrupts_
+//     );
+// }
+
 Machine::Machine()
     : bus_{},
       cpu_{bus_},
@@ -12,7 +32,8 @@ Machine::Machine()
       storage_{},
       sound_{},
       timer_{},
-      interrupts_{}
+      interrupts_{},
+      uart_{}
 {
     bus_.connect(
         &keyboard_,
@@ -20,13 +41,22 @@ Machine::Machine()
         &storage_,
         &timer_,
         &sound_,
-        &interrupts_
+        &interrupts_,
+        &uart_
     );
 }
+
+// void Machine::powerOn()
+// {
+//     running_ = true;
+//     cpu_.reset();
+// }
 
 void Machine::powerOn()
 {
     running_ = true;
+
+    uart_.reset();
     cpu_.reset();
 }
 
