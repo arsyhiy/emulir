@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "terminal/display/display.hpp"
@@ -39,4 +38,4 @@ private:
     bool running_{false};
 };
 
-} // namespace terminal
+}

@@ -1,4 +1,3 @@
-
 #include "keyboard.hpp"
 
 namespace terminal {
@@ -118,4 +117,4 @@ void Keyboard::reset()
     buffer_ = {};
 }
 
-} // namespace terminal
+}

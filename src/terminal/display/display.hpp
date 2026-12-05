@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <SDL2/SDL.h>
@@ -45,41 +44,5 @@ private:
     void renderCRT(const CRT& crt);
 };
 
-} // namespace terminal
-
-
-// #pragma once
-// 
-// #include <SDL2/SDL.h>
-// 
-// #include <cstdint>
-// 
-// namespace terminal {
-// 
-// class Display {
-// public:
-//     static constexpr int SCREEN_WIDTH = 640;
-//     static constexpr int SCREEN_HEIGHT = 320;
-//     static constexpr int WINDOW_SCALE = 2;
-// 
-//     Display() = default;
-//     ~Display();
-// 
-//     Display(const Display&) = delete;
-//     Display& operator=(const Display&) = delete;
-// 
-//     int initial_display();
-//     int update_display(const std::uint32_t* framebuffer);
-//     int exit_display();
-// 
-// private:
-//     SDL_Window* window_ = nullptr;
-//     SDL_Renderer* renderer_ = nullptr;
-//     SDL_Texture* screen_ = nullptr;
-// 
-//     bool initialized_ = false;
-// };
-// 
-// } // namespace terminal;
-
+} 
 

@@ -1,4 +1,3 @@
-
 #include "crt.hpp"
 
 #include <algorithm>
@@ -251,4 +250,4 @@ std::size_t CRT::cursorY() const noexcept
     return cursorY_;
 }
 
-} // namespace terminal
+}

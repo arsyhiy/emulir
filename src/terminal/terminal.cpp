@@ -1,4 +1,3 @@
-
 #include "terminal.hpp"
 
 #include <SDL2/SDL.h>
@@ -22,15 +21,6 @@ bool Terminal::initialize()
     return true;
 }
 
-// void Terminal::shutdown()
-// {
-//     if (!running_) {
-//         return;
-//     }
-// 
-//     running_ = false;
-//     display_.exit_display();
-// }
 void Terminal::shutdown()
 {
     running_ = false;
@@ -88,4 +78,4 @@ bool Terminal::isRunning() const noexcept
     return running_;
 }
 
-} // namespace terminal
+}
