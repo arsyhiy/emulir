@@ -40,13 +40,27 @@ bool Machine::isRunning() const noexcept
     return running_;
 }
 
+// void Machine::run(std::size_t instructionCount)
+// {
+//     if (!running_) {
+//         return;
+//     }
+// 
+//     for (std::size_t i = 0; i < instructionCount && running_; ++i) {
+//         cpu_.step();
+//         updateDevices();
+//     }
+// }
 void Machine::run(std::size_t instructionCount)
 {
     if (!running_) {
         return;
     }
 
-    for (std::size_t i = 0; i < instructionCount && running_; ++i) {
+    for (std::size_t i = 0;
+         i < instructionCount && running_ && !cpu_.halted();
+         ++i) {
+
         cpu_.step();
         updateDevices();
     }
@@ -120,4 +134,49 @@ const std::uint8_t* Machine::getVideoMemory() const noexcept
     return bus_.videoMemory();
 }
 
+
+bool Machine::runProgram(
+    std::uint16_t address,
+    std::size_t maxInstructions
+)
+{
+    if (!running_) {
+        return false;
+    }
+
+    // Устанавливаем PC на начало программы.
+    cpu_.start(address);
+
+    for (std::size_t i = 0;
+         i < maxInstructions && running_;
+         ++i) {
+
+        if (cpu_.halted()) {
+            break;
+        }
+
+        cpu_.step();
+        updateDevices();
+    }
+
+    return cpu_.halted();
+}
+
+bool Machine::startProgram(std::uint16_t address)
+{
+    if (!running_) {
+        return false;
+    }
+
+    cpu_.start(address);
+    return true;
+}
+
+bool Machine::programHalted() const noexcept
+{
+    return cpu_.halted();
+}
+
+
 } // namespace homecomputer
+
