@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 project(8080HomeComputer
     VERSION 0.1.0
     DESCRIPTION "Intel 8080-based virtual home computer"
@@ -132,3 +134,5 @@ add_test(
     NAME bus-uart-test
     COMMAND bus-uart-test
 )
+
+

@@ -7,6 +7,14 @@
 
 //  мне кажется что это не правильно что написано сверху но это работает 
 
+// тоесть мне хочется:
+
+/*
+  #include "machine.hpp"
+  #include "terminal.hpp"
+ */
+
+// чтобы в итогде две сущности взамодествовали чере uart bus
 
 #include <atomic>
 #include <chrono>
@@ -82,7 +90,6 @@ createTerminal(int argc, char* argv[])
 }
 
 }
-
 
 int main(int argc, char* argv[])
 {
