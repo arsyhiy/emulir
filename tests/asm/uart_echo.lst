@@ -1,0 +1,62 @@
+              	; --------------------------------------
+              	; zasm: assemble "uart_echo.asm"
+              	; opts: --asm8080
+              	; date: 2026-12-06 13:07:07
+              	; --------------------------------------
+
+
+              	
+              	; ============================================================
+              	; UART ECHO TEST
+              	; Intel 8080
+              	;
+              	; Port 50H - UART Status
+              	; Port 51H - UART Data
+              	; ============================================================
+              	
+              	        .8080
+0000:         	        ORG 0000H
+              	
+0000:         	START:
+0000: 31FF3F  	        LXI SP,3FFFH
+              	
+0003:         	WAIT_RX:
+0003: DB50    	        IN 50H
+0005: E601    	        ANI 01H
+0007: CA0300  	        JZ WAIT_RX
+              	
+              	        ; Read received byte
+000A: DB51    	        IN 51H
+000C: 47      	        MOV B,A
+              	
+              	        ; Wait until TX ready
+000D:         	WAIT_TX:
+000D: DB50    	        IN 50H
+000F: E602    	        ANI 02H
+0011: CA0D00  	        JZ WAIT_TX
+              	
+              	        ; Send received byte back
+0014: 78      	        MOV A,B
+0015: D351    	        OUT 51H
+              	
+0017: C30300  	        JMP WAIT_RX
+              	
+              	        END
+
+
+; +++ segments +++
+
+#CODE          = $0000 =     0,  size = $001A =    26
+
+; +++ global symbols +++
+
+_8080_  = $0001 =     1          uart_echo.asm:10 (unused)
+_end    = $001A =    26          uart_echo.asm:11 (unused)
+_size   = $001A =    26          uart_echo.asm:11 (unused)
+start   = $0000 =     0          uart_echo.asm:13 (unused)
+wait_rx = $0003 =     3          uart_echo.asm:16
+wait_tx = $000D =    13          uart_echo.asm:26
+
+
+total time: 0.0005 sec.
+no errors

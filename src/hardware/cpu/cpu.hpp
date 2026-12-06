@@ -8,24 +8,27 @@ extern "C" {
 
 namespace homecomputer {
 
-class Bus;
+  class Bus;
 
-class CPU {
-public:
+  class CPU {
+  public:
     explicit CPU(Bus& bus);
 
+    // void reset();
+    // void start(std::uint16_t address);
+    // void step();
     void reset();
     void start(std::uint16_t address);
-    void step();
+    unsigned long step();
 
     [[nodiscard]] bool halted() const noexcept;
 
     Bus& getBus() noexcept;
 
-private:
+  private:
     Bus& bus_;
     i8080 cpu_;
-};
+  };
 
 }
 // namespace homecomputer

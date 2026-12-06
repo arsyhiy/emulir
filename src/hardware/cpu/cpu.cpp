@@ -120,11 +120,23 @@ void CPU::start(std::uint16_t address)
     cpu_.pc = address;
 }
 
-void CPU::step()
+// void CPU::step()
+// {
+//     if (!cpu_.halted) {
+//         i8080_step(&cpu_);
+//     }
+// }
+unsigned long CPU::step()
 {
-    if (!cpu_.halted) {
-        i8080_step(&cpu_);
+    if (cpu_.halted) {
+        return 0;
     }
+
+    const unsigned long cyclesBefore = cpu_.cyc;
+
+    i8080_step(&cpu_);
+
+    return cpu_.cyc - cyclesBefore;
 }
 
 bool CPU::halted() const noexcept

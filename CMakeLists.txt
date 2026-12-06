@@ -60,6 +60,8 @@ add_executable(8080-computer
     # Intel 8080 emulator
     third_party/8080/i8080.c
 
+src/hardware/devices/binary_loader.cpp
+
 # Terminal
 src/terminal/terminal.cpp
 src/terminal/display/display.cpp
@@ -89,3 +91,41 @@ else()
         -Wpedantic
     )
 endif()
+
+# Tests
+enable_testing()
+
+add_executable(bus-uart-test
+    tests/bus_uart_test.cpp
+
+    src/hardware/bus/bus.cpp
+    src/hardware/devices/uart.cpp
+
+    src/hardware/input/keyboard.cpp
+    src/hardware/interrupt/interrupt.cpp
+    src/hardware/sound/sound.cpp
+
+    src/hardware/storage/storage.cpp
+    src/hardware/storage/cassette.cpp
+    src/hardware/storage/disk.cpp
+
+    src/hardware/timer/timer.cpp
+
+    src/hardware/video/video.cpp
+    src/hardware/video/framebuffer.cpp
+
+src/hardware/devices/binary_loader.cpp
+)
+
+target_include_directories(bus-uart-test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+
+target_link_libraries(bus-uart-test PRIVATE
+    SDL2::SDL2
+)
+
+add_test(
+    NAME bus-uart-test
+    COMMAND bus-uart-test
+)

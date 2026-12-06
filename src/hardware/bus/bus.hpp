@@ -3,21 +3,20 @@
 #include <array>
 #include <cstdint>
 
-
 #include "hardware/devices/uart.hpp"
 
 namespace homecomputer {
 
-  class Memory;
-  class Keyboard;
-  class Video;
-  class Storage;
-  class Timer;
-  class Sound;
-  class InterruptController;
+class BinaryLoader;
+class Keyboard;
+class Video;
+class Storage;
+class Timer;
+class Sound;
+class InterruptController;
 
-  class Bus {
-  public:
+class Bus {
+public:
     Bus();
 
     [[nodiscard]] std::uint8_t read(std::uint16_t address) const;
@@ -26,31 +25,22 @@ namespace homecomputer {
     [[nodiscard]] std::uint8_t input(std::uint8_t port);
     void output(std::uint8_t port, std::uint8_t value);
 
-
-    // void connect(
-    //              Keyboard* keyboard,
-    //              Video* video,
-    //              Storage* storage,
-    //              Timer* timer,
-    //              Sound* sound,
-    //              InterruptController* interrupts,
-    //              UART* uart
-    //              );
-void connect(
-    Keyboard* keyboard,
-    Video* video,
-    Storage* storage,
-    Timer* timer,
-    Sound* sound,
-    InterruptController* interrupts,
-    UART* uart
-);
+    void connect(
+        Keyboard* keyboard,
+        Video* video,
+        Storage* storage,
+        Timer* timer,
+        Sound* sound,
+        InterruptController* interrupts,
+        UART* uart,
+        BinaryLoader* binaryLoader = nullptr
+    );
 
     [[nodiscard]] std::uint8_t* videoMemory() noexcept;
     [[nodiscard]] std::uint8_t* getMemoryRaw() noexcept;
     [[nodiscard]] const std::uint8_t* videoMemory() const noexcept;
 
-  private:
+private:
     std::array<std::uint8_t, 65536> memory_{};
     std::array<std::uint8_t, 256> ports_{};
 
@@ -60,8 +50,8 @@ void connect(
     Timer* timer_{nullptr};
     Sound* sound_{nullptr};
     InterruptController* interrupts_{nullptr};
-
     UART* uart_{nullptr};
-  };
+    BinaryLoader* binaryLoader_{nullptr};
+};
 
 } // namespace homecomputer
