@@ -36,10 +36,17 @@ constexpr auto TERMINAL_FRAME_DELAY =
 constexpr auto MACHINE_STEP_DELAY =
     std::chrono::milliseconds(1);
 
+// было бы интересно это вытещить в machine и terminal
+
+// надо будет как то вшить что ли, либо так оставить
 constexpr char BOOT_ROM[] =
     "build/rom/basic.rom";
 
+// наверное это должнен только знать сам machine
 constexpr std::uint16_t BOOT_ADDRESS = 0x0000;
+
+ 
+// TODO: переделать это в конфигурационный файл 
 
 void printUsage(const char* program)
 {
@@ -52,6 +59,7 @@ void printUsage(const char* program)
 
 std::unique_ptr<homecomputer::TerminalBackend>
 
+// пусть со стороны terminal он сам делает, тут только вызвает как то  
 createTerminal(int argc, char* argv[])
 {
     std::string_view type = "sdl";
@@ -91,12 +99,13 @@ createTerminal(int argc, char* argv[])
 
 }
 
+
 int main(int argc, char* argv[])
 {
     int exitCode = 0;
 
     try {
-        auto device = createTerminal(argc, argv);
+        auto device = createTerminal(argc, argv); // если описывать то со стороны  terminal по пораметрам создаеться терминал тут только вызов и проверка
 
         if (!device) {
             return 0;
@@ -118,7 +127,7 @@ int main(int argc, char* argv[])
         std::exception_ptr machineError;
 
         try {
-            homecomputer::TerminalAdapter adapter(
+            homecomputer::TerminalAdapter adapter( // соединяем машину и терминал?
                 machine.uart(),
                 *device
             );
@@ -138,7 +147,7 @@ int main(int argc, char* argv[])
                 try {
                     auto previous = Clock::now();
 
-                    while (machineRunning.load()) {
+                    while (machineRunning.load()) { //  я думаю лично что все что связано с тактом или ритмом как хотите должен решаться в machine  либо привести сущьность такта к одной вещи
                         const auto now = Clock::now();
                         const auto elapsed = now - previous;
 
