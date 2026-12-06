@@ -7,6 +7,7 @@ project(8080HomeComputer
 )
 
 find_package(SDL2 REQUIRED)
+find_package(OpenGL REQUIRED)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -79,6 +80,7 @@ target_include_directories(8080-computer PRIVATE
 
 target_link_libraries(8080-computer PRIVATE
     SDL2::SDL2
+    OpenGL::GL
 )
 
 
@@ -121,8 +123,9 @@ target_include_directories(bus-uart-test PRIVATE
     ${PROJECT_SOURCE_DIR}/src
 )
 
-target_link_libraries(bus-uart-test PRIVATE
+target_link_libraries(8080-computer PRIVATE
     SDL2::SDL2
+    OpenGL::GL
 )
 
 add_test(
