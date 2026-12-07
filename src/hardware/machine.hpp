@@ -72,6 +72,10 @@ public:
 
     [[nodiscard]] const std::uint32_t* framebuffer() const noexcept;
 
+
+
+bool loadBootstrapROM(const std::string& path);
+
 private:
     // Core
     Bus bus_;

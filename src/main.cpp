@@ -3,10 +3,8 @@
 
 #include <atomic>
 #include <chrono>
-#include <cstdint>
 #include <exception>
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #include <thread>
 
@@ -20,8 +18,6 @@ constexpr auto MACHINE_STEP_DELAY = std::chrono::milliseconds(1);
 
 constexpr char BOOT_ROM[] = "build/rom/basic.rom";
 
-constexpr std::uint16_t BOOT_ADDRESS = 0x0000;
-
 } // namespace
 
 int main() {
@@ -29,39 +25,33 @@ int main() {
 
   try {
     terminal::Terminal device;
-
     homecomputer::Machine machine;
 
     device.connect(machine.uart());
 
-    if (!device.initialize()) {
-      throw std::runtime_error("Failed to initialize terminal");
-    }
+    std::atomic<bool> stopRequested{false};
+
+    std::thread terminalThread;
+    std::thread machineThread;
+
+    std::exception_ptr terminalError;
+    std::exception_ptr machineError;
 
     bool machinePoweredOn = false;
 
-    std::atomic<bool> machineRunning{false};
-
-    std::thread machineThread;
-    std::exception_ptr machineError;
-
     try {
-      if (!machine.loadROM(
-              BOOT_ROM,
-              BOOT_ADDRESS)) {
+      if (!machine.loadBootstrapROM(BOOT_ROM)) {
         throw std::runtime_error("Failed to load bootstrap ROM");
       }
 
       machine.powerOn();
       machinePoweredOn = true;
 
-      machineRunning.store(true);
-
       machineThread = std::thread([&]() {
         try {
           auto previous = Clock::now();
 
-          while (machineRunning.load()) {
+          while (!stopRequested.load()) {
             const auto now = Clock::now();
             const auto elapsed = now - previous;
 
@@ -74,26 +64,59 @@ int main() {
           }
         } catch (...) {
           machineError = std::current_exception();
-          machineRunning.store(false);
+          stopRequested.store(true);
         }
       });
 
-      while (device.isRunning() && machineRunning.load()) {
+      terminalThread = std::thread([&]() {
+        try {
+          if (!device.initialize()) {
+            throw std::runtime_error("Failed to initialize terminal");
+          }
 
-        const auto frameStart = Clock::now();
+          while (!stopRequested.load() && device.isRunning()) {
+            const auto frameStart = Clock::now();
 
-        device.update();
+            device.update();
 
-        if (!device.isRunning()) {
-          break;
+            if (!device.isRunning()) {
+              break;
+            }
+
+            device.render();
+
+            std::this_thread::sleep_until(frameStart + TERMINAL_FRAME_DELAY);
+          }
+        } catch (...) {
+          terminalError = std::current_exception();
         }
 
-        device.render();
+        device.shutdown();
 
-        std::this_thread::sleep_until(frameStart + TERMINAL_FRAME_DELAY);
+        stopRequested.store(true);
+      });
+
+      terminalThread.join();
+
+      stopRequested.store(true);
+
+      if (machineThread.joinable()) {
+        machineThread.join();
+      }
+
+      if (terminalError) {
+        std::rethrow_exception(terminalError);
+      }
+
+      if (machineError) {
+        std::rethrow_exception(machineError);
       }
     } catch (...) {
-      machineRunning.store(false);
+      stopRequested.store(true);
+
+      if (terminalThread.joinable()) {
+        terminalThread.join();
+      }
 
       if (machineThread.joinable()) {
         machineThread.join();
@@ -103,32 +126,19 @@ int main() {
         machine.powerOff();
       }
 
-      device.shutdown();
-
       throw;
-    }
-
-    machineRunning.store(false);
-
-    if (machineThread.joinable()) {
-      machineThread.join();
-    }
-
-    if (machineError) {
-      std::rethrow_exception(machineError);
     }
 
     if (machinePoweredOn) {
       machine.powerOff();
     }
-
-    device.shutdown();
   } catch (const std::exception &error) {
     std::cerr << "Fatal error: " << error.what() << '\n';
 
     exitCode = 1;
   } catch (...) {
     std::cerr << "Fatal error: unknown exception\n";
+
     exitCode = 1;
   }
 

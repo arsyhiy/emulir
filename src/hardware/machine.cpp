@@ -253,6 +253,13 @@ void Machine::runFor(std::chrono::nanoseconds elapsed)
     }
 }
 
+bool Machine::loadBootstrapROM(const std::string& path)
+{
+    constexpr std::uint16_t BOOT_ADDRESS = 0x0000;
+
+    return this->loadROM(path.c_str(), BOOT_ADDRESS);
+}
+
 } // namespace homecomputer
 
 // #include "hardware/machine.hpp"
