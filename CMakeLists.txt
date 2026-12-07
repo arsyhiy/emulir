@@ -67,9 +67,9 @@ src/hardware/devices/binary_loader.cpp
 
 # Terminal
 src/terminal/terminal.cpp
-src/terminal/display/display.cpp
-src/terminal/keyboard/keyboard.cpp
-src/terminal/crt/crt.cpp
+#src/terminal/display/display.cpp
+#src/terminal/keyboard/keyboard.cpp
+#src/terminal/crt/crt.cpp
 
 )
 
