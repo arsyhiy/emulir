@@ -22,7 +22,11 @@ namespace homecomputer {
 
 class Machine {
 public:
-    Machine();
+    enum class Profile {
+        HomeComputer,
+        Altair8800Base,
+    };
+    explicit Machine(Profile profile = Profile::HomeComputer);
 
     // Power
     void powerOn();

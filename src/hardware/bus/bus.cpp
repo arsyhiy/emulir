@@ -11,12 +11,19 @@
 
 namespace homecomputer {
 
-Bus::Bus()
-    : ramCard_{memory_.data(), 0x3000, 0xD000}
+Bus::Bus(Profile profile)
+    : profile_(profile),
+      ramCard_(
+          memory_.data(),
+          profile == Profile::Altair8800Base ? 0x0000 : 0x3000,
+          profile == Profile::Altair8800Base ? 0x0100 : 0xD000
+      )
 {
     memory_.fill(0x00);
     ports_.fill(0x00);
-    static_cast<void>(backplane_.install(0, uartCard_));
+    if (profile_ == Profile::HomeComputer) {
+        static_cast<void>(backplane_.install(0, uartCard_));
+    }
     static_cast<void>(backplane_.install(1, ramCard_));
 }
 
@@ -25,16 +32,27 @@ std::uint8_t Bus::read(std::uint16_t address) const
     return backplane_.readMemory(address);
 }
 
+bool Bus::memoryWritable(std::uint16_t address) const noexcept
+{
+    return profile_ == Profile::Altair8800Base
+        ? address < 0x0100
+        : address >= 0x3000;
+}
+
 void Bus::write(std::uint16_t address, std::uint8_t value)
 {
-    if (address < 0x3000) {
+    if (!memoryWritable(address)) {
         return;
     }
     backplane_.writeMemory(address, value);
 }
 
+
 std::uint8_t Bus::input(std::uint8_t port)
 {
+    if (profile_ == Profile::Altair8800Base) {
+        return backplane_.input(port);
+    }
     switch (port) {
     case 0x00:
         return keyboard_ ? keyboard_->status() : ports_[port];
@@ -52,7 +70,9 @@ std::uint8_t Bus::input(std::uint8_t port)
         return timer_ ? timer_->read() : ports_[port];
     case 0x50:
     case 0x51:
-        return uart_ ? backplane_.input(port) : ports_[port];
+        return profile_ == Profile::HomeComputer && uart_
+            ? backplane_.input(port)
+            : ports_[port];
 
     case 0x60:
         return binaryLoader_ ? binaryLoader_->status() : ports_[port];
@@ -78,6 +98,10 @@ std::uint8_t Bus::input(std::uint8_t port)
 
 void Bus::output(std::uint8_t port, std::uint8_t value)
 {
+    if (profile_ == Profile::Altair8800Base) {
+        backplane_.output(port, value);
+        return;
+    }
     ports_[port] = value;
 
     switch (port) {
@@ -98,9 +122,7 @@ void Bus::output(std::uint8_t port, std::uint8_t value)
         break;
     case 0x50:
     case 0x51:
-        if (uart_) {
-            backplane_.output(port, value);
-        }
+        backplane_.output(port, value);
         break;
     case 0x60:
         if (binaryLoader_) binaryLoader_->command(value);

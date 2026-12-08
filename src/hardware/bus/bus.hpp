@@ -20,7 +20,14 @@ class InterruptController;
 
 class Bus {
 public:
-    Bus();
+    enum class Profile {
+        HomeComputer,
+        Altair8800Base,
+    };
+
+    explicit Bus(Profile profile = Profile::HomeComputer);
+    [[nodiscard]] Profile profile() const noexcept { return profile_; }
+    [[nodiscard]] bool memoryWritable(std::uint16_t address) const noexcept;
     [[nodiscard]] s100::Backplane& s100Backplane() noexcept { return backplane_; }
 
     [[nodiscard]] std::uint8_t read(std::uint16_t address) const;
@@ -45,6 +52,7 @@ public:
     [[nodiscard]] const std::uint8_t* videoMemory() const noexcept;
 
 private:
+    Profile profile_;
     std::array<std::uint8_t, 65536> memory_{};
     std::array<std::uint8_t, 256> ports_{};
     s100::Backplane backplane_{};

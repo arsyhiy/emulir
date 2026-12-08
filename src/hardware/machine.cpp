@@ -36,8 +36,10 @@
 
 namespace homecomputer {
 
-Machine::Machine()
-    : bus_{},
+Machine::Machine(Profile profile)
+    : bus_{profile == Profile::Altair8800Base
+          ? Bus::Profile::Altair8800Base
+          : Bus::Profile::HomeComputer},
       cpu_{bus_},
       video_{bus_},
       keyboard_{},
@@ -48,16 +50,18 @@ Machine::Machine()
       uart_{},
       binaryLoader_{bus_.getMemoryRaw()}
 {
-    bus_.connect(
-        &keyboard_,
-        &video_,
-        &storage_,
-        &timer_,
-        &sound_,
-        &interrupts_,
-        &uart_,
-        &binaryLoader_
-    );
+    if (profile == Profile::HomeComputer) {
+        bus_.connect(
+            &keyboard_,
+            &video_,
+            &storage_,
+            &timer_,
+            &sound_,
+            &interrupts_,
+            &uart_,
+            &binaryLoader_
+        );
+    }
 }
 
 
@@ -144,24 +148,26 @@ bool Machine::loadProgram(
     const long size = std::ftell(file);
     std::fseek(file, 0, SEEK_SET);
 
-    if (size <= 0 || address + size > 65536) {
+    if (size <= 0 || static_cast<unsigned long>(size) > 65536UL - address) {
         std::fclose(file);
         return false;
     }
 
-    std::uint8_t* memory = bus_.getMemoryRaw();
+    const auto length = static_cast<std::size_t>(size);
+    for (std::size_t offset = 0; offset < length; ++offset) {
+        if (!bus_.memoryWritable(static_cast<std::uint16_t>(address + offset))) {
+            std::fclose(file);
+            return false;
+        }
+    }
 
+    std::uint8_t* memory = bus_.getMemoryRaw();
     const bool success =
-        std::fread(
-            memory + address,
-            1,
-            static_cast<std::size_t>(size),
-            file
-        ) == static_cast<std::size_t>(size);
+        std::fread(memory + address, 1, length, file) == length;
 
     std::fclose(file);
-
     return success;
+
 }
 
 std::uint8_t* Machine::getMemory() noexcept

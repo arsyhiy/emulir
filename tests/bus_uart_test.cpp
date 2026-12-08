@@ -128,6 +128,27 @@ int main()
     assert(!sizedRAM.selectsMemory(0x0100));
     sizedRAM.writeMemory(0x00FF, 0xC3);
     assert(sizedRAM.readMemory(0x00FF) == 0xC3);
+    homecomputer::Bus altairBus(homecomputer::Bus::Profile::Altair8800Base);
+    assert(altairBus.profile() == homecomputer::Bus::Profile::Altair8800Base);
+    assert(altairBus.s100Backplane().cardInSlot(0) == nullptr);
+    assert(altairBus.s100Backplane().cardInSlot(1) != nullptr);
+    assert(altairBus.memoryWritable(0x0000));
+    assert(altairBus.memoryWritable(0x00FF));
+    assert(!altairBus.memoryWritable(0x0100));
+    assert(altairBus.read(0x0100) == 0xFF);
+    altairBus.write(0x0000, 0x76);
+    altairBus.write(0x00FF, 0xC3);
+    altairBus.write(0x0100, 0x5A);
+    assert(altairBus.read(0x0000) == 0x76);
+    assert(altairBus.read(0x00FF) == 0xC3);
+    assert(altairBus.read(0x0100) == 0xFF);
+    assert(altairBus.input(0x50) == 0xFF);
+
+    homecomputer::Bus homeBus;
+    assert(homeBus.profile() == homecomputer::Bus::Profile::HomeComputer);
+    assert(homeBus.s100Backplane().cardInSlot(0) != nullptr);
+    assert(!homeBus.memoryWritable(0x2FFF));
+    assert(homeBus.memoryWritable(0x3000));
 
 
     std::cout << "Bus + UART tests passed!\n";
