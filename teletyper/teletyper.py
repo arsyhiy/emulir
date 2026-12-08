@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teletyper console for the Altair UART TCP bridge (127.0.0.1:8765)."""
+"""Console for the emulator's raw UART TCP byte bridge (127.0.0.1:8765)."""
 
 import argparse
 import select
@@ -31,7 +31,7 @@ class Teletyper:
         self.status = tk.StringVar(value=f"Disconnected — connect to {host}:{port}")
         ttk.Label(controls, textvariable=self.status).pack(side="left", expand=True, anchor="w")
         ttk.Button(controls, text="Connect", command=self.connect).pack(side="left", padx=4)
-        ttk.Button(controls, text="Load paper tape…", command=self.load_tape).pack(side="left")
+        ttk.Button(controls, text="Send raw bytes…", command=self.load_tape).pack(side="left")
         self.entry = ttk.Entry(self.window)
         self.entry.pack(fill="x", pady=(8, 0))
         self.entry.bind("<KeyPress>", self.send_key)
@@ -46,10 +46,10 @@ class Teletyper:
             self.connection = socket.create_connection((self.host, self.port), timeout=2)
             self.connection.setblocking(True)
         except OSError as error:
-            messagebox.showerror("Teletyper", f"Cannot connect to Altair UART: {error}")
+            messagebox.showerror("Teletyper", f"Cannot connect to emulator UART bridge: {error}")
             return
         self.connected.set()
-        self.status.set(f"Connected — RS-232 data, {self.host}:{self.port}")
+        self.status.set(f"Connected — emulator UART byte bridge, {self.host}:{self.port}")
 
     def _send(self, data: bytes) -> None:
         connection = self.connection
@@ -74,8 +74,8 @@ class Teletyper:
 
     def load_tape(self) -> None:
         filename = filedialog.askopenfilename(
-            title="Select paper tape image",
-            filetypes=(("Binary/program files", "*.bin *.hex *.txt *.com"), ("All files", "*")),
+            title="Select raw byte stream (sent verbatim)",
+            filetypes=(("All files (sent verbatim)", "*"),),
         )
         if not filename:
             return
@@ -85,14 +85,13 @@ class Teletyper:
             messagebox.showerror("Teletyper", f"Cannot read selected file: {error}")
             return
         if not self.connected.is_set():
-            messagebox.showerror("Teletyper", "Connect to Altair before loading a paper tape.")
+            messagebox.showerror("Teletyper", "Connect to the emulator UART bridge before sending bytes.")
             return
         threading.Thread(target=self.transmit_tape, args=(data,), daemon=True).start()
-        self.status.set(f"Sending paper tape: {Path(filename).name} ({len(data)} bytes)")
+        self.status.set(f"Sending raw bytes: {Path(filename).name} ({len(data)} bytes)")
 
     def transmit_tape(self, data: bytes) -> None:
-        # Raw serial byte stream; a short inter-byte interval prevents overrunning
-        # the emulated 8080 polling loop. ASCII hex tapes are transmitted as-is.
+        # Send file contents verbatim; this is not a paper-tape decoder or loader protocol.
         for offset in range(0, len(data), 64):
             if self.stop_event.is_set() or not self.connected.is_set():
                 break

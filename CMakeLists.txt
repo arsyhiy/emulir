@@ -32,6 +32,7 @@ add_executable(8080-computer
     src/hardware/bus/bus.cpp
     src/hardware/bus/s100_backplane.cpp
 
+    src/hardware/memory/s100_ram_card.cpp
     # Memory
     src/hardware/memory/memory.cpp
     src/hardware/memory/rom.cpp
@@ -108,6 +109,7 @@ add_executable(bus-uart-test
 
     src/hardware/bus/bus.cpp
     src/hardware/bus/s100_backplane.cpp
+    src/hardware/memory/s100_ram_card.cpp
     src/hardware/devices/uart.cpp
     src/hardware/devices/uart_card.cpp
 

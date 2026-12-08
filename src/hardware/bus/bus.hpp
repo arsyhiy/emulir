@@ -6,6 +6,7 @@
 #include "hardware/devices/uart.hpp"
 #include "hardware/bus/s100_backplane.hpp"
 #include "hardware/devices/uart_card.hpp"
+#include "hardware/memory/s100_ram_card.hpp"
 
 namespace homecomputer {
 
@@ -47,6 +48,7 @@ private:
     std::array<std::uint8_t, 65536> memory_{};
     std::array<std::uint8_t, 256> ports_{};
     s100::Backplane backplane_{};
+    s100::RAMCard ramCard_{memory_.data(), 0x3000, 0xD000};
     s100::UARTCard uartCard_{};
 
     Keyboard* keyboard_{nullptr};

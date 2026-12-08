@@ -4,6 +4,7 @@
 
 #include "hardware/devices/uart_card.hpp"
 #include <cassert>
+#include <array>
 #include <cstdint>
 #include <iostream>
 
@@ -85,6 +86,49 @@ int main()
         conflictDetected = true;
     }
     assert(conflictDetected);
+
+    class MemoryCard final : public homecomputer::s100::Card {
+    public:
+        explicit MemoryCard(std::uint16_t address) : address_(address) {}
+        bool selectsIO(std::uint8_t) const noexcept override { return false; }
+        std::uint8_t input(std::uint8_t) override { return 0xFF; }
+        void output(std::uint8_t, std::uint8_t) override {}
+        bool selectsMemory(std::uint16_t address) const noexcept override {
+            return address == address_;
+        }
+        std::uint8_t readMemory(std::uint16_t) override { return value; }
+        void writeMemory(std::uint16_t, std::uint8_t byte) override { value = byte; }
+        std::uint8_t value{0xA5};
+    private:
+        std::uint16_t address_;
+    };
+
+    homecomputer::s100::Backplane memoryBackplane;
+    MemoryCard memoryCard(0x1234);
+    assert(memoryBackplane.install(0, memoryCard));
+    assert(memoryBackplane.readMemory(0x1234) == 0xA5);
+    assert(memoryBackplane.readMemory(0x1235) == 0xFF);
+    memoryBackplane.writeMemory(0x1234, 0x5A);
+    assert(memoryBackplane.readMemory(0x1234) == 0x5A);
+
+    MemoryCard overlappingMemoryCard(0x1234);
+    assert(memoryBackplane.install(1, overlappingMemoryCard));
+    bool memoryConflictDetected = false;
+    try {
+        static_cast<void>(memoryBackplane.readMemory(0x1234));
+    } catch (const std::logic_error&) {
+        memoryConflictDetected = true;
+    }
+    assert(memoryConflictDetected);
+
+    std::array<std::uint8_t, 256> ramStorage{};
+    homecomputer::s100::RAMCard sizedRAM(ramStorage.data(), 0x0000, ramStorage.size());
+    assert(sizedRAM.selectsMemory(0x0000));
+    assert(sizedRAM.selectsMemory(0x00FF));
+    assert(!sizedRAM.selectsMemory(0x0100));
+    sizedRAM.writeMemory(0x00FF, 0xC3);
+    assert(sizedRAM.readMemory(0x00FF) == 0xC3);
+
 
     std::cout << "Bus + UART tests passed!\n";
 

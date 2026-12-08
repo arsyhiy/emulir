@@ -49,7 +49,7 @@ void Backplane::output(std::uint8_t port, std::uint8_t value) {
     }
 }
 
-std::uint8_t Backplane::readMemory(std::uint16_t address) {
+std::uint8_t Backplane::readMemory(std::uint16_t address) const {
     Card* selected = nullptr;
     for (Card* card : slots_) {
         if (card && card->selectsMemory(address)) {

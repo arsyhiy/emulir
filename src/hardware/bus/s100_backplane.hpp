@@ -30,7 +30,7 @@ public:
 
     [[nodiscard]] std::uint8_t input(std::uint8_t port);
     void output(std::uint8_t port, std::uint8_t value);
-    [[nodiscard]] std::uint8_t readMemory(std::uint16_t address);
+    [[nodiscard]] std::uint8_t readMemory(std::uint16_t address) const;
     void writeMemory(std::uint16_t address, std::uint8_t value);
     void reset();
 

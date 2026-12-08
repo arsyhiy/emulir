@@ -12,25 +12,25 @@
 namespace homecomputer {
 
 Bus::Bus()
+    : ramCard_{memory_.data(), 0x3000, 0xD000}
 {
     memory_.fill(0x00);
     ports_.fill(0x00);
     static_cast<void>(backplane_.install(0, uartCard_));
+    static_cast<void>(backplane_.install(1, ramCard_));
 }
 
 std::uint8_t Bus::read(std::uint16_t address) const
 {
-    return memory_[address];
+    return backplane_.readMemory(address);
 }
 
 void Bus::write(std::uint16_t address, std::uint8_t value)
 {
-    // ROM: 0000-2FFF. Writes ignored.
     if (address < 0x3000) {
         return;
     }
-
-    memory_[address] = value;
+    backplane_.writeMemory(address, value);
 }
 
 std::uint8_t Bus::input(std::uint8_t port)
@@ -72,7 +72,7 @@ std::uint8_t Bus::input(std::uint8_t port)
             : ports_[port];
 
     default:
-        return ports_[port];
+        return backplane_.input(port);
     }
 }
 
@@ -119,6 +119,7 @@ void Bus::output(std::uint8_t port, std::uint8_t value)
         break;
 
     default:
+        backplane_.output(port, value);
         break;
     }
 
