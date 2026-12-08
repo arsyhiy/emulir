@@ -1,5 +1,5 @@
 #include "hardware/machine.hpp"
-#include "terminal/terminal.hpp"
+#include "terminal/serial_bridge.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -12,29 +12,26 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-constexpr auto TERMINAL_FRAME_DELAY = std::chrono::microseconds(16667);
-
 constexpr auto MACHINE_STEP_DELAY = std::chrono::milliseconds(1);
 
 constexpr char BOOT_ROM[] = "build/rom/basic.rom";
 
 } // namespace
 
+/* Legacy main retained for comparison.
 int main() {
   int exitCode = 0;
 
   try {
-    terminal::Terminal device;
     homecomputer::Machine machine;
-
-    device.connect(machine.uart());
+    terminal::SerialBridge teletyper(machine.uart());
 
     std::atomic<bool> stopRequested{false};
 
-    std::thread terminalThread;
+    std::thread bridgeThread;
     std::thread machineThread;
 
-    std::exception_ptr terminalError;
+    std::exception_ptr bridgeError;
     std::exception_ptr machineError;
 
     bool machinePoweredOn = false;
@@ -68,33 +65,30 @@ int main() {
         }
       });
 
-      terminalThread = std::thread([&]() {
+      bridgeThread = std::thread([&]() {
         try {
-          if (!device.initialize()) {
-            throw std::runtime_error("Failed to initialize terminal");
-          }
-
-          while (!stopRequested.load() && device.isRunning()) {
-            const auto frameStart = Clock::now();
-
-            device.update();
-
-            if (!device.isRunning()) {
-              break;
-            }
-
-            device.render();
-
-            std::this_thread::sleep_until(frameStart + TERMINAL_FRAME_DELAY);
-          }
+          teletyper.run(stopRequested);
         } catch (...) {
-          terminalError = std::current_exception();
+          bridgeError = std::current_exception();
+          stopRequested.store(true);
         }
-
-        device.shutdown();
-
-        stopRequested.store(true);
       });
+
+      bridgeThread.join();
+
+      stopRequested.store(true);
+
+      if (machineThread.joinable()) {
+        machineThread.join();
+      }
+
+      if (bridgeError) {
+        std::rethrow_exception(bridgeError);
+      }
+
+      if (machineError) {
+        std::rethrow_exception(machineError);
+      }
 
       terminalThread.join();
 
@@ -114,8 +108,8 @@ int main() {
     } catch (...) {
       stopRequested.store(true);
 
-      if (terminalThread.joinable()) {
-        terminalThread.join();
+      if (bridgeThread.joinable()) {
+        bridgeThread.join();
       }
 
       if (machineThread.joinable()) {
@@ -143,4 +137,45 @@ int main() {
   }
 
   return exitCode;
+}
+#endif
+int legacyMain() {
+  return 0;
+}
+*/
+
+int main() {
+  try {
+    homecomputer::Machine machine;
+    terminal::SerialBridge teletyper(machine.uart());
+    std::atomic<bool> stopRequested{false};
+    if (!machine.loadBootstrapROM(BOOT_ROM)) {
+      throw std::runtime_error("Failed to load bootstrap ROM");
+    }
+    machine.powerOn();
+    std::thread machineThread([&]() {
+      auto previous = Clock::now();
+      while (!stopRequested.load()) {
+        const auto now = Clock::now();
+        machine.runFor(std::chrono::duration_cast<std::chrono::nanoseconds>(now - previous));
+        previous = now;
+        std::this_thread::sleep_for(MACHINE_STEP_DELAY);
+      }
+    });
+    try {
+      teletyper.run(stopRequested);
+    } catch (...) {
+      stopRequested.store(true);
+      machineThread.join();
+      machine.powerOff();
+      throw;
+    }
+    stopRequested.store(true);
+    machineThread.join();
+    machine.powerOff();
+  } catch (const std::exception &error) {
+    std::cerr << "Fatal error: " << error.what() << '\n';
+    return 1;
+  }
+  return 0;
 }

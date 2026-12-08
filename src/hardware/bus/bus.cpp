@@ -1,6 +1,7 @@
 #include "hardware/bus/bus.hpp"
 
 #include "hardware/devices/binary_loader.hpp"
+#include "hardware/devices/uart_card.hpp"
 #include "hardware/input/keyboard.hpp"
 #include "hardware/interrupt/interrupt.hpp"
 #include "hardware/sound/sound.hpp"
@@ -14,6 +15,7 @@ Bus::Bus()
 {
     memory_.fill(0x00);
     ports_.fill(0x00);
+    static_cast<void>(backplane_.install(0, uartCard_));
 }
 
 std::uint8_t Bus::read(std::uint16_t address) const
@@ -48,17 +50,9 @@ std::uint8_t Bus::input(std::uint8_t port)
 
     case 0x30:
         return timer_ ? timer_->read() : ports_[port];
-
     case 0x50:
-        return uart_ ? uart_->status() : ports_[port];
-
-    case 0x51: {
-        std::uint8_t value = 0;
-        if (uart_ && uart_->readData(value)) {
-            return value;
-        }
-        return 0x00;
-    }
+    case 0x51:
+        return uart_ ? backplane_.input(port) : ports_[port];
 
     case 0x60:
         return binaryLoader_ ? binaryLoader_->status() : ports_[port];
@@ -102,11 +96,12 @@ void Bus::output(std::uint8_t port, std::uint8_t value)
     case 0x40:
         if (sound_) sound_->write(value);
         break;
-
+    case 0x50:
     case 0x51:
-        if (uart_) uart_->writeData(value);
+        if (uart_) {
+            backplane_.output(port, value);
+        }
         break;
-
     case 0x60:
         if (binaryLoader_) binaryLoader_->command(value);
         break;
@@ -151,6 +146,9 @@ void Bus::connect(
     interrupts_ = interrupts;
     uart_ = uart;
     binaryLoader_ = binaryLoader;
+    if (uart) {
+        uartCard_.attach(*uart);
+    }
 }
 
 std::uint8_t* Bus::videoMemory() noexcept

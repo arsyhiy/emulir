@@ -1,4 +1,4 @@
-#include "terminal/terminal.hpp"
+/* Legacy interactive stdin terminal retained for comparison.
 
 #include <iostream>
 #include <unistd.h>
@@ -185,6 +185,7 @@ void Terminal::pushInput(std::uint8_t value) {
 
 void Terminal::connect(homecomputer::UART &uart) noexcept { uart_ = &uart; }
 } // namespace terminal
+*/
 
 // #include "terminal/terminal.hpp"
 //

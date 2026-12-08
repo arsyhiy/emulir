@@ -30,6 +30,7 @@ add_executable(8080-computer
 
     # Bus
     src/hardware/bus/bus.cpp
+    src/hardware/bus/s100_backplane.cpp
 
     # Memory
     src/hardware/memory/memory.cpp
@@ -45,6 +46,7 @@ add_executable(8080-computer
 
     # Serial communication
     src/hardware/devices/uart.cpp
+    src/hardware/devices/uart_card.cpp
 
     # Storage
     src/hardware/storage/storage.cpp
@@ -66,10 +68,12 @@ add_executable(8080-computer
 src/hardware/devices/binary_loader.cpp
 
 # Terminal
-src/terminal/terminal.cpp
-#src/terminal/display/display.cpp
-#src/terminal/keyboard/keyboard.cpp
-#src/terminal/crt/crt.cpp
+src/terminal/serial_bridge.cpp
+# Legacy terminal renderer and keyboard files, retained for comparison:
+# src/terminal/terminal.cpp
+# src/terminal/display/display.cpp
+# src/terminal/keyboard/keyboard.cpp
+# src/terminal/crt/crt.cpp
 
 )
 
@@ -103,7 +107,9 @@ add_executable(bus-uart-test
     tests/bus_uart_test.cpp
 
     src/hardware/bus/bus.cpp
+    src/hardware/bus/s100_backplane.cpp
     src/hardware/devices/uart.cpp
+    src/hardware/devices/uart_card.cpp
 
     src/hardware/input/keyboard.cpp
     src/hardware/interrupt/interrupt.cpp

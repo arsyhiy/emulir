@@ -65,7 +65,7 @@ void Machine::powerOn()
 {
     running_ = true;
 
-    uart_.reset();
+    bus_.s100Backplane().reset();
     cpu_.reset();
 }
 

@@ -4,6 +4,8 @@
 #include <cstdint>
 
 #include "hardware/devices/uart.hpp"
+#include "hardware/bus/s100_backplane.hpp"
+#include "hardware/devices/uart_card.hpp"
 
 namespace homecomputer {
 
@@ -18,6 +20,7 @@ class InterruptController;
 class Bus {
 public:
     Bus();
+    [[nodiscard]] s100::Backplane& s100Backplane() noexcept { return backplane_; }
 
     [[nodiscard]] std::uint8_t read(std::uint16_t address) const;
     void write(std::uint16_t address, std::uint8_t value);
@@ -43,6 +46,8 @@ public:
 private:
     std::array<std::uint8_t, 65536> memory_{};
     std::array<std::uint8_t, 256> ports_{};
+    s100::Backplane backplane_{};
+    s100::UARTCard uartCard_{};
 
     Keyboard* keyboard_{nullptr};
     Video* video_{nullptr};
