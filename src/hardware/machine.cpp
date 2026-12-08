@@ -125,22 +125,18 @@ const std::uint32_t* Machine::framebuffer() const noexcept
     return video_.framebuffer().data();
 }
 
-bool Machine::loadROM(
-    const char* filepath,
-    std::uint16_t address
-)
-{
-    return loadProgram(filepath, address);
-}
-
-bool Machine::loadProgram(
-    const char* filepath,
-    std::uint16_t address
-)
+// bool Machine::loadROM(
+//     const char* filepath,
+//     std::uint16_t address
+// )
+// {
+//     return loadProgram(filepath, address);
+// }
+bool Machine::loadROM(const char* filepath, std::uint16_t address)
 {
     std::FILE* file = std::fopen(filepath, "rb");
-
     if (!file) {
+        std::fprintf(stderr, "loadROM: fopen failed: %s\n", filepath);
         return false;
     }
 
@@ -149,26 +145,67 @@ bool Machine::loadProgram(
     std::fseek(file, 0, SEEK_SET);
 
     if (size <= 0 || static_cast<unsigned long>(size) > 65536UL - address) {
+        std::fprintf(stderr, "loadROM: bad size %ld for %s\n", size, filepath);
         std::fclose(file);
         return false;
     }
 
     const auto length = static_cast<std::size_t>(size);
-    for (std::size_t offset = 0; offset < length; ++offset) {
-        if (!bus_.memoryWritable(static_cast<std::uint16_t>(address + offset))) {
-            std::fclose(file);
-            return false;
-        }
-    }
-
     std::uint8_t* memory = bus_.getMemoryRaw();
-    const bool success =
+
+    // ROM-загрузчик пишет напрямую в backing store, минуя memoryWritable.
+    const bool ok =
         std::fread(memory + address, 1, length, file) == length;
 
     std::fclose(file);
-    return success;
-
+    return ok;
 }
+
+// bool Machine::loadProgram(
+//     const char* filepath,
+//     std::uint16_t address
+// )
+// {
+//     std::FILE* file = std::fopen(filepath, "rb");
+// 
+//     if (!file) {
+//         return false;
+//     }
+// 
+//     std::fseek(file, 0, SEEK_END);
+//     const long size = std::ftell(file);
+//     std::fseek(file, 0, SEEK_SET);
+// 
+//     if (size <= 0 || static_cast<unsigned long>(size) > 65536UL - address) {
+//         std::fclose(file);
+//         return false;
+//     }
+// 
+//     const auto length = static_cast<std::size_t>(size);
+//     // for (std::size_t offset = 0; offset < length; ++offset) {
+//     //     if (!bus_.memoryWritable(static_cast<std::uint16_t>(address + offset))) {
+//     //         std::fclose(file);
+//     //         return false;
+//     //     }
+//     // }
+// for (std::size_t offset = 0; offset < length; ++offset) {
+//     if (!bus_.memoryWritable(static_cast<std::uint16_t>(address + offset))) {
+//         std::fprintf(stderr,
+//             "loadProgram: addr 0x%04zX not writable\n",
+//             address + offset);
+//         std::fclose(file);
+//         return false;
+//     }
+// }
+// 
+//     std::uint8_t* memory = bus_.getMemoryRaw();
+//     const bool success =
+//         std::fread(memory + address, 1, length, file) == length;
+// 
+//     std::fclose(file);
+//     return success;
+// 
+// }
 
 std::uint8_t* Machine::getMemory() noexcept
 {
