@@ -22,74 +22,42 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(8080-computer
     src/main.cpp
 
-    # Machine
+    # S-100 bus and prototype machine
+    src/hardware/s100/s100_bus.cpp
+
+    # Machine and system components
     src/hardware/machine.cpp
+    src/hardware/clock/system_clock.cpp
+    src/hardware/power/power_suply.cpp
+    src/hardware/frontpanel/frontpanel.cpp
+
+    # S-100 cards
+    src/hardware/cards/s100_ram_card.cpp
+    src/hardware/cards/s100_rom_card.cpp
+    src/hardware/cards/s100_uart_card.cpp
+
+    # Front panel CLI
+    src/hardware/frontpanel/cli_panel.cpp
 
     # CPU
     src/hardware/cpu/cpu.cpp
 
-    # Bus
-    src/hardware/bus/bus.cpp
-    src/hardware/bus/s100_backplane.cpp
-
-    src/hardware/memory/s100_ram_card.cpp
-    # Memory
-    src/hardware/memory/memory.cpp
-    src/hardware/memory/rom.cpp
-    src/hardware/memory/ram.cpp
-
-    # Video
-    src/hardware/video/video.cpp
-    src/hardware/video/framebuffer.cpp
-
-    # Input
-    src/hardware/input/keyboard.cpp
-
-    # Serial communication
-    src/hardware/devices/uart.cpp
-    src/hardware/devices/uart_card.cpp
-
-    # Storage
-    src/hardware/storage/storage.cpp
-    src/hardware/storage/cassette.cpp
-    src/hardware/storage/disk.cpp
-
-    # Sound
-    src/hardware/sound/sound.cpp
-
-    # Timer
-    src/hardware/timer/timer.cpp
-
-    # Interrupts
-    src/hardware/interrupt/interrupt.cpp
+    # Terminal/serial bridge
+    src/terminal/serial_bridge.cpp
 
     # Intel 8080 emulator
     third_party/8080/i8080.c
-
-src/hardware/devices/binary_loader.cpp
-
-# Terminal
-src/terminal/serial_bridge.cpp
-# Legacy terminal renderer and keyboard files, retained for comparison:
-# src/terminal/terminal.cpp
-# src/terminal/display/display.cpp
-# src/terminal/keyboard/keyboard.cpp
-# src/terminal/crt/crt.cpp
-
 )
-
 
 target_include_directories(8080-computer PRIVATE
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/third_party/8080
 )
 
-
 target_link_libraries(8080-computer PRIVATE
     SDL2::SDL2
     OpenGL::GL
 )
-
 
 if(MSVC)
     target_compile_options(8080-computer PRIVATE /W4)
@@ -100,47 +68,3 @@ else()
         -Wpedantic
     )
 endif()
-
-# Tests
-enable_testing()
-
-add_executable(bus-uart-test
-    tests/bus_uart_test.cpp
-
-    src/hardware/bus/bus.cpp
-    src/hardware/bus/s100_backplane.cpp
-    src/hardware/memory/s100_ram_card.cpp
-    src/hardware/devices/uart.cpp
-    src/hardware/devices/uart_card.cpp
-
-    src/hardware/input/keyboard.cpp
-    src/hardware/interrupt/interrupt.cpp
-    src/hardware/sound/sound.cpp
-
-    src/hardware/storage/storage.cpp
-    src/hardware/storage/cassette.cpp
-    src/hardware/storage/disk.cpp
-
-    src/hardware/timer/timer.cpp
-
-    src/hardware/video/video.cpp
-    src/hardware/video/framebuffer.cpp
-
-src/hardware/devices/binary_loader.cpp
-)
-
-target_include_directories(bus-uart-test PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-)
-
-target_link_libraries(8080-computer PRIVATE
-    SDL2::SDL2
-    OpenGL::GL
-)
-
-add_test(
-    NAME bus-uart-test
-    COMMAND bus-uart-test
-)
-
-

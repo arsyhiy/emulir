@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hardware/devices/uart.hpp"
+#include "hardware/cards/s100_uart_card.hpp"
 
 #include <atomic>
 
@@ -8,11 +8,11 @@ namespace terminal {
 
 class SerialBridge {
 public:
-  explicit SerialBridge(homecomputer::UART &uart) noexcept;
-  void run(const std::atomic<bool> &stopRequested);
+    explicit SerialBridge(altair::s100::UARTCard& uart) noexcept;
+    void run(const std::atomic<bool>& stopRequested);
 
 private:
-  homecomputer::UART &uart_;
+    altair::s100::UARTCard& uart_;
 };
 
 } // namespace terminal
