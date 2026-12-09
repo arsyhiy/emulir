@@ -5,9 +5,10 @@
 #include "machine_config.hpp"
 #include "cards/s100_ram_card.hpp"
 #include "cards/s100_uart_card.hpp"
-#include "s100/s100_bus.hpp"
+#include "cards/s100_rom_card.hpp"
 
 #include <memory>
+#include <stdexcept>
 
 namespace altair {
 
@@ -27,6 +28,22 @@ Machine::Machine(const MachineConfig& config)
         config.ramSize
     );
     (void)bus_.installCard(config.ramSlot, std::move(ramCard));
+
+    // Install firmware ROM if requested.
+    if (config.installROM) {
+        if (config.romSize == 0 || config.romPath == nullptr) {
+            throw std::invalid_argument("ROM configuration is incomplete");
+        }
+
+        auto romCard = std::make_unique<s100::ROMCard>(
+            config.romBase,
+            config.romSize
+        );
+        if (!romCard->loadFromFile(config.romPath)) {
+            throw std::runtime_error("cannot load firmware ROM");
+        }
+        (void)bus_.installCard(config.romSlot, std::move(romCard));
+    }
 
     // Install UART card if requested
     if (config.installUART) {

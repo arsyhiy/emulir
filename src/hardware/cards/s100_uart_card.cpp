@@ -4,23 +4,23 @@
 namespace altair::s100 {
 
 bool UARTCard::selectsIO(std::uint8_t port) const noexcept {
-    return port == 0x00 || port == 0x01;
+    return port == 0x50 || port == 0x51;
 }
 
 std::uint8_t UARTCard::input(std::uint8_t port) {
-    if (port == 0x00) {
+    if (port == 0x50) {
         return readStatus();
-    } else if (port == 0x01) {
+    } else if (port == 0x51) {
         return readData();
     }
     return 0xFF;
 }
 
 void UARTCard::output(std::uint8_t port, std::uint8_t value) {
-    if (port == 0x01) {
+    if (port == 0x51) {
         writeData(value);
     }
-    // Port 0x00 is read-only
+    // Port 0x50 is read-only
 }
 
 void UARTCard::reset() {

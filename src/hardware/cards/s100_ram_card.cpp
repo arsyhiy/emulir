@@ -6,8 +6,9 @@ RAMCard::RAMCard(std::uint16_t baseAddress, std::size_t size)
     : baseAddress_(baseAddress), memory_(size, 0) {}
 
 bool RAMCard::selectsMemory(std::uint16_t address) const noexcept {
-    return address >= baseAddress_ && 
-           address < static_cast<std::uint16_t>(baseAddress_ + memory_.size());
+    const std::uint32_t offset =
+        static_cast<std::uint32_t>(address) - baseAddress_;
+    return offset < memory_.size();
 }
 
 std::uint8_t RAMCard::readMemory(std::uint16_t address) {

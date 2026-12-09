@@ -2,33 +2,43 @@
 #include "hardware/frontpanel/cli_panel.hpp"
 #include "terminal/serial_bridge.hpp"
 
+#include <atomic>
+#include <iomanip>
 #include <iostream>
 #include <thread>
-#include <atomic>
-
-// Minimal Altair 8800 prototype with S-100 bus and CLI front panel
 
 int main() {
     try {
-        // Create machine with S-100 prototype configuration
         altair::MachineConfig config;
-        config.slotCount = 8;
-        config.ramSize = 256;
-        config.ramBase = 0x0000;
+
+        // --- Firmware BASIC (comment out this block to disable) ---
+        config.ramBase = 0x3000;
+        config.ramSize = 0xD000;
+        config.installROM = true;
+        config.romSlot = 2;
+        config.romBase = 0x0000;
+        config.romSize = 0x1000;
+        config.romPath = "build/basic.rom";
+        // --- End firmware BASIC ---
+
         config.installUART = true;
         config.frontPanel = true;
 
         altair::Machine machine(config);
         machine.powerOn();
-
         std::cout << "Altair 8800 prototype initialized\n";
         std::cout << "S-100 Bus: " << machine.bus().slotCount() << " slots\n";
-        std::cout << "RAM: " << config.ramSize << " bytes at 0x" 
-                  << std::hex << config.ramBase << std::dec << "\n";
-        std::cout << "UART: ports 0x00-0x01, listening on 127.0.0.1:8765\n";
+        std::cout << "RAM: " << config.ramSize << " bytes at 0x"
+                  << std::hex << std::setw(4) << std::setfill('0')
+                  << config.ramBase << std::dec << "\n";
+        if (config.installROM) {
+            std::cout << "Firmware: " << config.romPath << " at 0x"
+                      << std::hex << std::setw(4) << std::setfill('0')
+                      << config.romBase << std::dec << "\n";
+        }
+        std::cout << "UART: ports 0x50-0x51, listening on 127.0.0.1:8765\n";
         std::cout << "\n";
 
-        // Start serial bridge in background thread
         std::atomic<bool> stopBridge(false);
         auto bridgeThread = std::thread([&machine, &stopBridge]() {
             try {
@@ -39,19 +49,30 @@ int main() {
             }
         });
 
-        // Run interactive CLI front panel
+        std::atomic<bool> stopCPU(false);
+        auto cpuThread = std::thread([&machine, &stopCPU]() {
+            machine.cpu().start(0x0000);
+            while (!stopCPU.load()) {
+                machine.cpu().step();
+                std::this_thread::yield();
+            }
+        });
+
+        std::cout << "Firmware CPU running. Connect teletyper to 127.0.0.1:8765\n";
+        std::cout << "Type 'q' in the front panel to quit.\n\n";
+
         machine.frontPanel().powerOn();
         altair::CLIFrontPanel panel(machine.bus());
         panel.run();
 
-        // Shutdown
+        stopCPU.store(true);
         stopBridge.store(true);
+        cpuThread.join();
         bridgeThread.join();
         machine.powerOff();
 
         std::cout << "Goodbye.\n";
         return 0;
-
     } catch (const std::exception& e) {
         std::cerr << "Fatal error: " << e.what() << '\n';
         return 1;

@@ -14,6 +14,12 @@ struct MachineConfig {
     std::uint16_t ramBase{0x0000};
     std::size_t ramSize{256};
 
+    bool installROM{false};
+    std::size_t romSlot{2};
+    std::uint16_t romBase{0x0000};
+    std::size_t romSize{0};
+    const char* romPath{nullptr};
+
     bool installUART{true};
     std::size_t uartSlot{1};
     bool frontPanel{true};
