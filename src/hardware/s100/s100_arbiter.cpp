@@ -1,6 +1,7 @@
 
 #include "s100_bus_arbiter.hpp"
 
+#include "s100_card.hpp"
 #include <algorithm>
 
 namespace altair::s100 {

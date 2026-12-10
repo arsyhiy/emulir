@@ -1,5 +1,6 @@
 #include "s100_ram_card.hpp"
 
+
 namespace altair::s100 {
 
 RAMCard::RAMCard(std::uint16_t baseAddress, std::size_t size)

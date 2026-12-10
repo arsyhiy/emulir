@@ -1,5 +1,7 @@
 #include "s100_bus.hpp"
 
+#include "s100_card.hpp"
+
 #include <stdexcept>
 #include <utility>
 

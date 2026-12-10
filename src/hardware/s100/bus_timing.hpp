@@ -1,6 +1,8 @@
 
 #pragma once
 
+#include "s100_card.hpp"
+
 #include <cstdint>
 
 namespace altair::s100 {

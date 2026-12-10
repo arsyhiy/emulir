@@ -3,6 +3,8 @@
 
 #include "s100_bus_master.hpp"
 
+#include "s100_card.hpp"
+
 #include <cstddef>
 #include <vector>
 

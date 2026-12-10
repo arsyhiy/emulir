@@ -1,7 +1,8 @@
-
+// понятия не имею используется ли этот  а
 #pragma once
 
-#include "s100.hpp"
+// #include "s100.hpp"
+#include "s100_card.hpp"
 
 #include <cstddef>
 #include <cstdint>

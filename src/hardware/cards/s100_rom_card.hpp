@@ -1,9 +1,10 @@
 #pragma once
 
-#include "../s100/s100.hpp"
 #include <cstdint>
 #include <cstring>
 #include <vector>
+
+#include "../s100/s100_card.hpp"
 
 namespace altair::s100 {
 

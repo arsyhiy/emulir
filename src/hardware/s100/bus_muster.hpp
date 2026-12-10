@@ -1,6 +1,8 @@
 
 #pragma once
 
+#include "s100_card.hpp"
+
 #include <string_view>
 
 namespace altair::s100 {
