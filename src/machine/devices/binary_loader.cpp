@@ -1,5 +1,5 @@
 
-#include "hardware/devices/binary_loader.hpp"
+#include "machine/devices/binary_loader.hpp"
 
 #include <algorithm>
 #include <cctype>

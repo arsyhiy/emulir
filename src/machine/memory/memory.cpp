@@ -1,5 +1,5 @@
-#include "hardware/memory/memory.hpp"
-#include "hardware/bus/bus.hpp"
+#include "machine/memory/memory.hpp"
+#include "machine/bus/bus.hpp"
 
 namespace homecomputer {
 

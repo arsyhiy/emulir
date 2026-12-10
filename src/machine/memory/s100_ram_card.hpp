@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hardware/bus/s100_backplane.hpp"
+#include "machine/bus/s100_backplane.hpp"
 
 #include <cstddef>
 #include <cstdint>

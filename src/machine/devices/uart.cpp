@@ -1,6 +1,4 @@
-
-
-#include "hardware/devices/uart.hpp"
+#include "machine/devices/uart.hpp"
 
 #include <mutex>
 

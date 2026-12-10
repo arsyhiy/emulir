@@ -1,4 +1,4 @@
-#include "hardware/devices/uart_card.hpp"
+#include "machine/devices/uart_card.hpp"
 
 namespace homecomputer::s100 {
 

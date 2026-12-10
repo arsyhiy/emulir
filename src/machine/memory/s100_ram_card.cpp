@@ -1,4 +1,4 @@
-#include "hardware/memory/s100_ram_card.hpp"
+#include "machine/memory/s100_ram_card.hpp"
 
 namespace homecomputer::s100 {
 

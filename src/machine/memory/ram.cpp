@@ -1,4 +1,4 @@
-#include "hardware/memory/ram.hpp"
+#include "machine/memory/ram.hpp"
 #include <algorithm>
 
 namespace homecomputer {

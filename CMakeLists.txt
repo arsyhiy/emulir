@@ -23,24 +23,24 @@ add_executable(8080-computer
     src/main.cpp
 
     # S-100 bus and prototype machine
-    src/hardware/s100/s100_bus.cpp
+    src/machine/s100/s100_bus.cpp
 
     # Machine and system components
-    src/hardware/machine.cpp
-    src/hardware/clock/system_clock.cpp
-    src/hardware/power/power_suply.cpp
-    src/hardware/frontpanel/frontpanel.cpp
+    src/machine/machine.cpp
+    src/machine/clock/system_clock.cpp
+    src/machine/power/power_suply.cpp
+    src/machine/frontpanel/frontpanel.cpp
 
     # S-100 cards
-    src/hardware/cards/s100_ram_card.cpp
-    src/hardware/cards/s100_rom_card.cpp
-    src/hardware/cards/s100_uart_card.cpp
+    src/machine/cards/s100_ram_card.cpp
+    src/machine/cards/s100_rom_card.cpp
+    src/machine/cards/s100_uart_card.cpp
 
     # Front panel CLI
-    src/hardware/frontpanel/cli_panel.cpp
+    src/machine/frontpanel/cli_panel.cpp
 
     # CPU
-    src/hardware/cpu/cpu.cpp
+    src/machine/cpu/cpu.cpp
 
     # Terminal/serial bridge
     src/terminal/serial_bridge.cpp

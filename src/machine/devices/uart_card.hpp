@@ -1,7 +1,7 @@
 #pragma once
 
-#include "hardware/bus/s100_backplane.hpp"
-#include "hardware/devices/uart.hpp"
+#include "machine/bus/s100_backplane.hpp"
+#include "machine/devices/uart.hpp"
 
 namespace homecomputer::s100 {
 

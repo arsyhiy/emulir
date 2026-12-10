@@ -1,5 +1,5 @@
-#include "hardware/machine.hpp"
-#include "hardware/frontpanel/cli_panel.hpp"
+#include "machine/machine.hpp"
+#include "machine/frontpanel/cli_panel.hpp"
 #include "terminal/serial_bridge.hpp"
 
 #include <atomic>

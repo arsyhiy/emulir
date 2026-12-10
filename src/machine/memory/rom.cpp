@@ -1,4 +1,4 @@
-#include "hardware/memory/rom.hpp"
+#include "machine/memory/rom.hpp"
 
 #include <fstream>
 #include <iterator>

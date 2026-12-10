@@ -1,8 +1,8 @@
 
-#include "hardware/bus/bus.hpp"
-#include "hardware/devices/uart.hpp"
+#include "machine/bus/bus.hpp"
+#include "machine/devices/uart.hpp"
 
-#include "hardware/devices/uart_card.hpp"
+#include "machine/devices/uart_card.hpp"
 #include <cassert>
 #include <array>
 #include <cstdint>
