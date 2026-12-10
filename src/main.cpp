@@ -26,6 +26,7 @@ int main() {
 
     altair::Machine machine(config);
     machine.powerOn();
+
     std::cout << "Altair 8800 prototype initialized\n";
     std::cout << "S-100 Bus: " << machine.bus().slotCount() << " slots\n";
     std::cout << "RAM: " << config.ramSize << " bytes at 0x"
