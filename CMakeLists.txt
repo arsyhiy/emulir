@@ -49,6 +49,16 @@ add_executable(8080-computer
     third_party/8080/i8080.c
 )
 
+add_executable(altair-io-test
+    tests/altair_io_test.cpp
+    src/machine/s100/s100_bus.cpp
+    src/machine/cards/s100_uart_card.cpp
+)
+target_include_directories(altair-io-test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+    ${PROJECT_SOURCE_DIR}/third_party/8080
+)
+
 target_include_directories(8080-computer PRIVATE
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/third_party/8080

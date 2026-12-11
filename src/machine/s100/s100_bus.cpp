@@ -84,6 +84,9 @@ void S100Bus::writeMemory(
 
 std::uint8_t S100Bus::input(std::uint8_t port)
 {
+    if (port == 0xFF) {
+        return senseSwitches_;
+    }
     auto* card = findIOCard(port);
 
     if (!card) {
@@ -159,6 +162,11 @@ void S100Bus::processBusRequests()
 
 
 // Reset
+
+void S100Bus::setSenseSwitches(std::uint8_t value) noexcept
+{
+    senseSwitches_ = value;
+}
 
 void S100Bus::reset()
 {

@@ -10,10 +10,12 @@
 namespace altair::s100 {
 
 // MITS 88-SIO compatible UART card for S-100 bus
-// Implements minimal serial I/O on ports 0x50-0x51 (status/data)
+// Ports 0x00/0x01 with active-low status in MITS 88-SIO mode; legacy mode uses 0x50/0x51.
 class UARTCard : public IOCard {
 public:
-    UARTCard() = default;
+    explicit UARTCard(bool mits88SIO = false) noexcept
+        : mits88SIO_(mits88SIO) {}
+
 
     UARTCard(const UARTCard&) = delete;
     UARTCard& operator=(const UARTCard&) = delete;
@@ -48,6 +50,7 @@ private:
     [[nodiscard]] std::uint8_t readData();
     void writeData(std::uint8_t value);
 
+    bool mits88SIO_{false};
     mutable std::mutex mutex_;
     std::queue<std::uint8_t> rxBuffer_;  // Data from outside -> CPU
     std::queue<std::uint8_t> txBuffer_;  // Data from CPU -> outside

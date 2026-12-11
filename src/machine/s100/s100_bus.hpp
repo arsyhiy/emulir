@@ -74,6 +74,8 @@ public:
     // Execute pending bus request.
     void processBusRequests();
 
+    void setSenseSwitches(std::uint8_t value) noexcept;
+
     void reset();
 
 private:
@@ -87,6 +89,7 @@ private:
 private:
     std::vector<std::unique_ptr<S100Card>> slots_;
 
+    std::uint8_t senseSwitches_{0xFF};
     BusMaster* activeMaster_{nullptr};
 };
 

@@ -15,7 +15,7 @@
 namespace {
 
 void printUsage(const char* executable) {
-  std::cout << "Usage: " << executable << " [--bootwith <bootstrap>.bin]\n";
+  std::cout << "Usage: " << executable << " [--basic] [--bootwith <image>.bin]\n";
 }
 
 }
@@ -23,6 +23,7 @@ void printUsage(const char* executable) {
 int main(int argc, char* argv[]) {
   try {
     std::string bootstrapPath;
+    bool loadBasic = false;
     for (int i = 1; i < argc; ++i) {
       const std::string argument = argv[i];
       if (argument == "--help" || argument == "-h") {
@@ -33,48 +34,50 @@ int main(int argc, char* argv[]) {
         bootstrapPath = argv[++i];
         continue;
       }
+      if (argument == "--basic") {
+        loadBasic = true;
+        continue;
+      }
       printUsage(argv[0]);
       throw std::invalid_argument("unknown or incomplete argument: " + argument);
     }
+    const bool altairBasic = !bootstrapPath.empty() || loadBasic;
     altair::MachineConfig config;
-
-    if (!bootstrapPath.empty()) {
+    if (altairBasic) {
       config.ramBase = 0x0000;
       config.ramSize = 0x1000;
       config.installROM = false;
+      config.mits88SIO = true;
     } else {
-      // --- Firmware BASIC (comment out this block to disable) ---
+      // Сохранённый профиль домашней машины.
       config.ramBase = 0x3000;
-      config.ramSize = 0xD000;
+      // Старый профиль RAM/ROM оставлен для запуска без флагов.
       config.installROM = true;
       config.romSlot = 2;
       config.romBase = 0x0000;
       config.romSize = 0x1000;
       config.romPath = "build/basic.rom";
-      // --- End firmware BASIC ---
     }
     config.installUART = true;
     config.frontPanel = true;
     altair::Machine machine(config);
-    if (!bootstrapPath.empty()) {
-      std::ifstream input(bootstrapPath, std::ios::binary);
+    machine.bus().setSenseSwitches(altairBasic ? 0x00 : 0xFF);
+    if (!bootstrapPath.empty() || loadBasic) {
+      const std::string imagePath = bootstrapPath.empty() ? "altairbasic/4kbas.bin" : bootstrapPath;
+      std::ifstream input(imagePath, std::ios::binary);
       if (!input) {
-        throw std::runtime_error("cannot open bootstrap file: " + bootstrapPath);
+        throw std::runtime_error("cannot open BASIC image: " + imagePath);
       }
       const std::vector<char> image{
           std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
-      if (image.empty()) {
-        throw std::runtime_error("bootstrap file is empty: " + bootstrapPath);
-      }
-      if (image.size() > config.ramSize) {
-        throw std::runtime_error("bootstrap does not fit in configured RAM");
+      if (image.empty() || image.size() > config.ramSize) {
+        throw std::runtime_error("BASIC image must contain 1..4096 bytes");
       }
       for (std::size_t i = 0; i < image.size(); ++i) {
         machine.bus().writeMemory(static_cast<std::uint16_t>(i),
                                   static_cast<std::uint8_t>(image[i]));
       }
-      std::cout << "Bootstrap: " << bootstrapPath << " loaded at 0x0000 ("
-                << image.size() << " bytes)\n";
+      std::cout << "BASIC image loaded at 0x0000 (" << image.size() << " bytes)\n";
     }
     machine.powerOn();
 
@@ -89,7 +92,8 @@ int main(int argc, char* argv[]) {
       << std::hex << std::setw(4) << std::setfill('0')
       << config.romBase << std::dec << "\n";
     }
-    std::cout << "UART: ports 0x50-0x51, listening on 127.0.0.1:8765\n";
+    std::cout << "UART: ports " << (config.mits88SIO ? "0x00-0x01" : "0x50-0x51")
+              << ", listening on 127.0.0.1:8765\n";
     std::cout << "\n";
 
     std::atomic<bool> stopBridge(false);
@@ -111,7 +115,8 @@ int main(int argc, char* argv[]) {
       }
 
     });
-    std::cout << "Firmware CPU running. Connect teletyper to 127.0.0.1:8765\n";
+    std::cout << (altairBasic ? "Altair BASIC profile" : "Legacy firmware profile")
+              << " active. Connect teletyper to 127.0.0.1:8765\n";
     std::cout << "Type 'q' in the front panel to quit.\n\n";
 
     machine.frontPanel().powerOn();
