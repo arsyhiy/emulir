@@ -22,6 +22,7 @@ struct MachineConfig {
     bool installUART{true};
     std::size_t uartSlot{1};
     bool mits88SIO{false};
+    std::uint8_t uartBasePort{0x50};
     bool frontPanel{true};
 };
 

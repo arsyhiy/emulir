@@ -4,24 +4,21 @@
 namespace altair::s100 {
 
 bool UARTCard::selectsIO(std::uint8_t port) const noexcept {
-    return mits88SIO_ ? (port == 0x00 || port == 0x01)
-                     : (port == 0x50 || port == 0x51);
+    return port == basePort_ || port == static_cast<std::uint8_t>(basePort_ + 1);
 }
 
 std::uint8_t UARTCard::input(std::uint8_t port) {
-    const std::uint8_t statusPort = mits88SIO_ ? 0x00 : 0x50;
-    const std::uint8_t dataPort = mits88SIO_ ? 0x01 : 0x51;
-    if (port == statusPort) {
+    if (port == basePort_) {
         return readStatus();
     }
-    if (port == dataPort) {
+    if (port == static_cast<std::uint8_t>(basePort_ + 1)) {
         return readData();
     }
     return 0xFF;
 }
 
 void UARTCard::output(std::uint8_t port, std::uint8_t value) {
-    if (port == (mits88SIO_ ? 0x01 : 0x51)) {
+    if (port == static_cast<std::uint8_t>(basePort_ + 1)) {
         writeData(value);
     }
     // Status port is read-only.
@@ -64,11 +61,8 @@ std::uint8_t UARTCard::readStatus() const {
     if (mits88SIO_) {
         return static_cast<std::uint8_t>(rxBuffer_.empty() ? 0x01 : 0x00);
     }
-    std::uint8_t status = 0x02;  // TX always ready
-    if (!rxBuffer_.empty()) {
-        status |= 0x01;  // RX data ready
-    }
-    return status;
+    return static_cast<std::uint8_t>(
+        (!rxBuffer_.empty() ? 0x01 : 0x00) | 0x02);
 }
 
 std::uint8_t UARTCard::readData() {

@@ -13,8 +13,8 @@ namespace altair::s100 {
 // Ports 0x00/0x01 with active-low status in MITS 88-SIO mode; legacy mode uses 0x50/0x51.
 class UARTCard : public IOCard {
 public:
-    explicit UARTCard(bool mits88SIO = false) noexcept
-        : mits88SIO_(mits88SIO) {}
+    explicit UARTCard(bool mits88SIO = false, std::uint8_t basePort = 0x00) noexcept
+        : mits88SIO_(mits88SIO), basePort_(basePort) {}
 
 
     UARTCard(const UARTCard&) = delete;
@@ -51,6 +51,7 @@ private:
     void writeData(std::uint8_t value);
 
     bool mits88SIO_{false};
+    std::uint8_t basePort_{0x00};
     mutable std::mutex mutex_;
     std::queue<std::uint8_t> rxBuffer_;  // Data from outside -> CPU
     std::queue<std::uint8_t> txBuffer_;  // Data from CPU -> outside

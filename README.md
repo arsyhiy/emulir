@@ -53,7 +53,7 @@ flowchart LR
 
 ## Запуск Altair BASIC напрямую из RAM
 
-Профиль `--bootwith` отключает ROM, включает 4 КБ RAM по адресу `0x0000`, MITS 88-SIO на портах `0x00/0x01` и sense switches `0x00` (все вниз). Эмулятор загружает указанный бинарник 8080 в RAM до включения CPU и запускает его с `0x0000`:
+Профиль `--bootwith` отключает ROM, загружает образ в RAM по `0x0000` и запускает CPU оттуда. Для 4K-образа используется 4 КБ RAM, MITS 88-SIO на портах `0x00/0x01`; для 8K-образа — 8 КБ RAM и MITS 88-2SIO на портах `0x10/0x11`. Sense switches выставляются в `0x00` (все вниз):
 
 ```sh
 ./build/8080-computer --bootwith altairbasic/4kbas.bin
@@ -64,5 +64,12 @@ flowchart LR
 Без `--bootwith` сохраняется прежний профиль: RAM `0x3000–0xFFFF`, ROM firmware BASIC `0x0000–0x0FFF`, UART `0x50/0x51`.
 
 Старое описание в разделе `forme` ниже оставлено как заметка о проблемах до появления Altair-профиля; оно не описывает текущий `--bootwith`.
+## Запуск 8K BASIC
+
+```sh
+./build/8080-computer --bootwith altairbasic/8kbas.bin
+```
+
+Для этого профиля автоматически включаются 8 КБ RAM, 88-2SIO на `0x10/0x11` и sense switch `0x08`, как ожидает образ 8K. Подключите `teletyper` к `127.0.0.1:8765` после старта.
 
 

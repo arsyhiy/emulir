@@ -25,5 +25,14 @@ int main() {
     assert(transmitted == 0x42);
 
     assert(!uart->selectsIO(0x50));
+
+    auto sio2 = std::make_unique<altair::s100::UARTCard>(false, 0x10);
+    auto* uart2 = sio2.get();
+    assert(bus.installCard(1, std::move(sio2)));
+    assert(uart2->selectsIO(0x10));
+    uart2->receiveByte(0x41);
+    assert((bus.input(0x10) & 0x03) == 0x03);
+    assert(bus.input(0x11) == 0x41);
+    assert((bus.input(0x10) & 0x03) == 0x02);
     return 0;
 }

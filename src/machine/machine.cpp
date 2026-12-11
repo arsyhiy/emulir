@@ -47,7 +47,8 @@ Machine::Machine(const MachineConfig& config)
 
     // Install UART card if requested
     if (config.installUART) {
-        auto uartCard = std::make_unique<s100::UARTCard>(config.mits88SIO);
+        auto uartCard = std::make_unique<s100::UARTCard>(
+            config.mits88SIO, config.uartBasePort);
         uartCard_ = uartCard.get();
         (void)bus_.installCard(config.uartSlot, std::move(uartCard));
     }

@@ -15,7 +15,7 @@
 namespace {
 
 void printUsage(const char* executable) {
-  std::cout << "Usage: " << executable << " [--basic] [--bootwith <image>.bin]\n";
+  std::cout << "Usage: " << executable << " [--basic] [--bootwith <BASIC-image>.bin]\n";
 }
 
 }
@@ -41,17 +41,35 @@ int main(int argc, char* argv[]) {
       printUsage(argv[0]);
       throw std::invalid_argument("unknown or incomplete argument: " + argument);
     }
-    const bool altairBasic = !bootstrapPath.empty() || loadBasic;
+    std::string imagePath;
+    if (!bootstrapPath.empty()) {
+      imagePath = bootstrapPath;
+      loadBasic = true;
+    } else if (loadBasic) {
+      imagePath = "altairbasic/4kbas.bin";
+    }
+    std::vector<char> image;
+    if (!imagePath.empty()) {
+      std::ifstream input(imagePath, std::ios::binary);
+      if (!input) {
+        throw std::runtime_error("cannot open BASIC image: " + imagePath);
+      }
+      image.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+      if (image.empty() || image.size() > 0xC000) {
+        throw std::runtime_error("BASIC image must contain 1..49152 bytes");
+      }
+    }
+    const bool altairBasic = !image.empty();
     altair::MachineConfig config;
     if (altairBasic) {
       config.ramBase = 0x0000;
-      config.ramSize = 0x1000;
-      config.installROM = false;
+      config.ramSize = image.size() > 0x1000 ? 0x2000 : 0x1000;
       config.mits88SIO = true;
+      config.uartBasePort = image.size() > 0x1000 ? 0x10 : 0x00;
     } else {
       // Сохранённый профиль домашней машины.
       config.ramBase = 0x3000;
-      // Старый профиль RAM/ROM оставлен для запуска без флагов.
+      config.ramSize = 0xD000;
       config.installROM = true;
       config.romSlot = 2;
       config.romBase = 0x0000;
@@ -61,23 +79,11 @@ int main(int argc, char* argv[]) {
     config.installUART = true;
     config.frontPanel = true;
     altair::Machine machine(config);
-    machine.bus().setSenseSwitches(altairBasic ? 0x00 : 0xFF);
-    if (!bootstrapPath.empty() || loadBasic) {
-      const std::string imagePath = bootstrapPath.empty() ? "altairbasic/4kbas.bin" : bootstrapPath;
-      std::ifstream input(imagePath, std::ios::binary);
-      if (!input) {
-        throw std::runtime_error("cannot open BASIC image: " + imagePath);
-      }
-      const std::vector<char> image{
-          std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
-      if (image.empty() || image.size() > config.ramSize) {
-        throw std::runtime_error("BASIC image must contain 1..4096 bytes");
-      }
-      for (std::size_t i = 0; i < image.size(); ++i) {
-        machine.bus().writeMemory(static_cast<std::uint16_t>(i),
-                                  static_cast<std::uint8_t>(image[i]));
-      }
-      std::cout << "BASIC image loaded at 0x0000 (" << image.size() << " bytes)\n";
+    machine.bus().setSenseSwitches(
+        altairBasic ? (image.size() > 0x1000 ? 0x38 : 0x00) : 0xFF);
+    for (std::size_t i = 0; i < image.size(); ++i) {
+      machine.bus().writeMemory(static_cast<std::uint16_t>(i),
+                                static_cast<std::uint8_t>(image[i]));
     }
     machine.powerOn();
 
