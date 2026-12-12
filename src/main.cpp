@@ -178,6 +178,9 @@ int main(int argc, char* argv[]) {
         }
 
         const bool altairBasic = options.basicMode;
+        const bool basic40 = altairBasic &&
+            std::search(image.begin(), image.end(),
+                "4K BASIC 4.0", "4K BASIC 4.0" + 12) != image.end();
         altair::MachineConfig config;
 
         if (burconMode) {
@@ -189,9 +192,9 @@ int main(int argc, char* argv[]) {
             config.burconDiskPath = options.burconDiskPath.c_str();
         } else if (altairBasic) {
             config.ramBase = 0x0000;
-            config.ramSize = 0xC000;
-            config.mits88SIO = true;
-            config.uartBasePort = image.size() > 0x1000 ? 0x10 : 0x00;
+            config.ramSize = image.size() > 0x1000 && !basic40 ? 0x2000 : 0x1000;
+            config.mits88SIO = !basic40;
+            config.uartBasePort = image.size() > 0x1000 || basic40 ? 0x10 : 0x00;
         } else {
             config.ramBase = 0x3000;
             config.ramSize = 0xD000;
@@ -209,7 +212,7 @@ int main(int argc, char* argv[]) {
 
         machine.bus().setSenseSwitches(
             burconMode ? 0x00 : altairBasic
-                ? (image.size() > 0x1000 ? 0x38 : 0x00)
+                ? (basic40 ? 0x08 : image.size() > 0x1000 ? 0x38 : 0x00)
                 : 0xFF);
 
         const std::uint16_t loadAddress = burconMode ? 0xFF00 : 0x0000;

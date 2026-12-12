@@ -18,12 +18,16 @@ std::uint8_t UARTCard::input(std::uint8_t port) {
 }
 
 void UARTCard::output(std::uint8_t port, std::uint8_t value) {
+    if (port == basePort_) {
+        if (!mits88SIO_ && (value & 0x03) == 0x03) {
+            reset();
+        }
+        return;
+    }
     if (port == static_cast<std::uint8_t>(basePort_ + 1)) {
         writeData(value);
     }
-    // Status port is read-only.
 }
-
 void UARTCard::reset() {
     std::lock_guard<std::mutex> lock(mutex_);
     std::queue<std::uint8_t> empty;
@@ -59,14 +63,13 @@ bool UARTCard::hasTransmittedData() const noexcept {
 std::uint8_t UARTCard::readStatus() const {
     std::lock_guard<std::mutex> lock(mutex_);
     if (mits88SIO_) {
-        // MITS 88-SIO TX-ready is bit 7, active low; the transmitter is
-        // immediately ready in this functional, baudless UART model.
+        // 88-SIO: bit 7 is clear when TX is ready; bit 0 is clear when RX is ready.
         return static_cast<std::uint8_t>(rxBuffer_.empty() ? 0x01 : 0x00);
     }
+    // 88-2SIO: MC6850-compatible positive-ready bits.
     return static_cast<std::uint8_t>(
         (!rxBuffer_.empty() ? 0x01 : 0x00) | 0x02);
 }
-
 std::uint8_t UARTCard::readData() {
     std::lock_guard<std::mutex> lock(mutex_);
     if (rxBuffer_.empty()) {

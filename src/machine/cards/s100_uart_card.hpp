@@ -9,8 +9,8 @@
 
 namespace altair::s100 {
 
-// MITS 88-SIO compatible UART card for S-100 bus
-// Ports 0x00/0x01 with active-low status in MITS 88-SIO mode; legacy mode uses 0x50/0x51.
+// UART card profiles: MITS 88-SIO (active-low single status, ports 0x00/0x01)
+// or functional MITS 88-2SIO (MC6850-style status/control, ports 0x10/0x11).
 class UARTCard : public IOCard {
 public:
     explicit UARTCard(bool mits88SIO = false, std::uint8_t basePort = 0x00) noexcept

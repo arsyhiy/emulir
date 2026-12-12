@@ -13,12 +13,12 @@ int main() {
     bus.setSenseSwitches(0x00);
     assert(bus.input(0xFF) == 0x00);
     assert((bus.input(0x00) & 0x80) == 0x00); // TX ready is active low.
+    assert((bus.input(0x00) & 0x01) == 0x01); // No RX character.
 
     uart->receiveByte(0xC1);
     assert((bus.input(0x00) & 0x01) == 0x00); // RX ready is active low.
     assert(bus.input(0x01) == 0x41); // 7-bit serial data.
     assert((bus.input(0x00) & 0x01) == 0x01);
-
     bus.output(0x01, 0xC2);
     std::uint8_t transmitted = 0;
     assert(uart->transmittedByte(transmitted));
@@ -33,6 +33,8 @@ int main() {
     uart2->receiveByte(0x41);
     assert((bus.input(0x10) & 0x03) == 0x03);
     assert(bus.input(0x11) == 0x41);
+    assert((bus.input(0x10) & 0x03) == 0x02);
+    bus.output(0x10, 0x03); // MC6850 master reset on the status/control port.
     assert((bus.input(0x10) & 0x03) == 0x02);
     return 0;
 }
