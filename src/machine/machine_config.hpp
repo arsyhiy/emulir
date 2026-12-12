@@ -23,6 +23,9 @@ struct MachineConfig {
     std::size_t uartSlot{1};
     bool mits88SIO{false};
     std::uint8_t uartBasePort{0x50};
+    bool installBurconDisk{false};
+    std::size_t burconDiskSlot{3};
+    const char* burconDiskPath{nullptr};
     bool frontPanel{true};
 };
 

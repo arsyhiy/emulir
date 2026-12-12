@@ -19,6 +19,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 
+enable_testing()
 add_executable(8080-computer
     src/main.cpp
 
@@ -35,6 +36,7 @@ add_executable(8080-computer
     src/machine/cards/s100_ram_card.cpp
     src/machine/cards/s100_rom_card.cpp
     src/machine/cards/s100_uart_card.cpp
+    src/machine/cards/burcon_dcd.cpp
 
     # Front panel CLI
     src/machine/frontpanel/cli_panel.cpp
@@ -54,6 +56,23 @@ add_executable(altair-io-test
     src/machine/s100/s100_bus.cpp
     src/machine/cards/s100_uart_card.cpp
 )
+add_executable(burcon-dcd-test
+    tests/burcon_dcd_test.cpp
+    src/machine/cards/burcon_dcd.cpp
+)
+target_include_directories(burcon-dcd-test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
+add_executable(serial-bridge-test
+    tests/serial_bridge_test.cpp
+    src/terminal/serial_bridge.cpp
+    src/machine/cards/s100_uart_card.cpp
+)
+target_include_directories(serial-bridge-test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+add_test(NAME serial-bridge-test COMMAND serial-bridge-test)
 target_include_directories(altair-io-test PRIVATE
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/third_party/8080

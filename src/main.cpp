@@ -18,22 +18,23 @@
 
 namespace {
 
-constexpr std::size_t ADDRESS_SPACE_SIZE = 0x10000;
 constexpr std::size_t BASIC_MAX_SIZE = 0xC000;
-constexpr std::size_t RAM_ALIGNMENT = 0x1000;
 
 struct Options {
     bool basicMode = false;
     std::string imagePath;
+    std::string burconDiskPath;
+
 };
 
 void printUsage(const char* executable) {
     std::cout
         << "Usage: " << executable << " [options]\n\n"
         << "Options:\n"
-        << "  --basic              Start Altair BASIC profile\n"
-        << "  --bootwith <file>    Load binary image and start BASIC profile\n"
-        << "  --help, -h           Show this help\n";
+        << "  --basic                    Start Altair BASIC profile\n"
+        << "  --bootwith <file>          Load BASIC image at 0x0000\n"
+        << "  --burcon <disk-image>      Boot Burcon CP/M using an 88-DISK image\n"
+        << "  --help, -h                 Show this help\n";
 }
 
 Options parseArguments(int argc, char* argv[]) {
@@ -52,6 +53,15 @@ Options parseArguments(int argc, char* argv[]) {
             continue;
         }
 
+
+        if (argument == "--burcon") {
+            if (i + 1 >= argc) {
+                throw std::invalid_argument(
+                    "--burcon requires a disk image path");
+            }
+            options.burconDiskPath = argv[++i];
+            continue;
+        }
         if (argument == "--bootwith") {
             if (i + 1 >= argc) {
                 throw std::invalid_argument(
@@ -98,22 +108,14 @@ std::vector<std::uint8_t> image{
     return image;
 }
 
-std::size_t alignedRamSize(std::size_t imageSize) {
-    return std::min(
-        ADDRESS_SPACE_SIZE,
-        ((imageSize + RAM_ALIGNMENT - 1) / RAM_ALIGNMENT)
-            * RAM_ALIGNMENT);
-}
 
 void printConfiguration(
     const altair::MachineConfig& config,
-    bool basicMode,
+    const std::string& profile,
     const std::string& imagePath) {
 
     std::cout << "Altair 8800 initialized\n";
-    std::cout << "Profile: "
-              << (basicMode ? "Altair BASIC" : "Legacy firmware")
-              << '\n';
+    std::cout << "Profile: " << profile << '\n';
 
     std::cout << "S-100 Bus: "
               << "slots configured\n";
@@ -143,9 +145,10 @@ void printConfiguration(
                   << imagePath << '\n';
     }
 
-    std::cout << "UART: ports "
-              << (config.mits88SIO ? "0x00-0x01" : "0x50-0x51")
-              << '\n';
+    std::cout << "UART: ports 0x"
+              << std::hex << static_cast<unsigned>(config.uartBasePort)
+              << "-0x" << static_cast<unsigned>(config.uartBasePort + 1U)
+              << std::dec << '\n';
 
     std::cout << "Serial bridge: 127.0.0.1:8765\n\n";
 }
@@ -156,37 +159,42 @@ int main(int argc, char* argv[]) {
     try {
         const Options options = parseArguments(argc, argv);
 
-        std::vector<std::uint8_t> image;
+        if (!options.burconDiskPath.empty() &&
+            (!options.imagePath.empty() || options.basicMode)) {
+            throw std::invalid_argument(
+                "--burcon cannot be combined with --basic or --bootwith");
+        }
 
-        if (!options.imagePath.empty()) {
+        const bool burconMode = !options.burconDiskPath.empty();
+        std::vector<std::uint8_t> image;
+        if (burconMode) {
+            image = loadImage("burcon/dbl.bin");
+            if (image.size() != 0x100) {
+                throw std::runtime_error(
+                    "Burcon bootstrap must be exactly 256 bytes");
+            }
+        } else if (!options.imagePath.empty()) {
             image = loadImage(options.imagePath);
         }
 
         const bool altairBasic = options.basicMode;
-
         altair::MachineConfig config;
 
-        if (altairBasic) {
-            // config.ramBase = 0x0000;
-          
-            // config.ramSize = image.empty()
-            //     ? 0x1000
-            //     : alignedRamSize(image.size());
-
-config.ramBase = 0x0000;
-config.ramSize = 0xC000; // 48 KB RAM
-
+        if (burconMode) {
+            config.ramBase = 0x0000;
+            config.ramSize = 0x10000;
+            config.mits88SIO = false;
+            config.uartBasePort = 0x10;
+            config.installBurconDisk = true;
+            config.burconDiskPath = options.burconDiskPath.c_str();
+        } else if (altairBasic) {
+            config.ramBase = 0x0000;
+            config.ramSize = 0xC000;
             config.mits88SIO = true;
-
-            config.uartBasePort =
-                image.size() > 0x1000 ? 0x10 : 0x00;
-
+            config.uartBasePort = image.size() > 0x1000 ? 0x10 : 0x00;
         } else {
-            // Legacy home computer profile.
-
             config.ramBase = 0x3000;
             config.ramSize = 0xD000;
-
             config.installROM = true;
             config.romSlot = 2;
             config.romBase = 0x0000;
@@ -196,24 +204,24 @@ config.ramSize = 0xC000; // 48 KB RAM
 
         config.installUART = true;
         config.frontPanel = true;
-
         altair::Machine machine(config);
-
         machine.powerOn();
 
         machine.bus().setSenseSwitches(
-            altairBasic
+            burconMode ? 0x00 : altairBasic
                 ? (image.size() > 0x1000 ? 0x38 : 0x00)
                 : 0xFF);
 
-        // Load image after machine initialization.
+        const std::uint16_t loadAddress = burconMode ? 0xFF00 : 0x0000;
         for (std::size_t i = 0; i < image.size(); ++i) {
             machine.bus().writeMemory(
-                static_cast<std::uint16_t>(i),
-                image[i]);
+                static_cast<std::uint16_t>(loadAddress + i), image[i]);
         }
 
-        printConfiguration(config, altairBasic, options.imagePath);
+        printConfiguration(config,
+            burconMode ? "Burcon CP/M bootstrap" :
+                altairBasic ? "Altair BASIC" : "Legacy firmware",
+            burconMode ? options.burconDiskPath : options.imagePath);
 
         if (!machine.uartCard()) {
             throw std::runtime_error(
@@ -245,9 +253,9 @@ config.ramSize = 0xC000; // 48 KB RAM
                 });
 
             cpuThread = std::thread(
-                [&machine, &stopCPU]() {
+                [&machine, &stopCPU, burconMode]() {
                     try {
-                        machine.cpu().start(0x0000);
+                        machine.cpu().start(burconMode ? 0xFF00 : 0x0000);
 
                         while (!stopCPU.load()) {
                             machine.cpu().step();
@@ -264,8 +272,8 @@ config.ramSize = 0xC000; // 48 KB RAM
                 });
 
             std::cout
-                << (altairBasic
-                    ? "Altair BASIC profile"
+                << (burconMode ? "Burcon CP/M bootstrap profile"
+                    : altairBasic ? "Altair BASIC profile"
                     : "Legacy firmware profile")
                 << " active.\n";
 

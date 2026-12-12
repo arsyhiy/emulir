@@ -7,6 +7,7 @@
 #include "cards/s100_uart_card.hpp"
 #include "cards/s100_rom_card.hpp"
 
+#include "cards/burcon_dcd.hpp"
 #include <memory>
 #include <stdexcept>
 
@@ -51,6 +52,16 @@ Machine::Machine(const MachineConfig& config)
             config.mits88SIO, config.uartBasePort);
         uartCard_ = uartCard.get();
         (void)bus_.installCard(config.uartSlot, std::move(uartCard));
+    }
+
+    if (config.installBurconDisk) {
+        if (config.burconDiskPath == nullptr) {
+            throw std::invalid_argument("Burcon disk image path is missing");
+        }
+        auto diskCard = std::make_unique<s100::BurconDCDCard>(config.burconDiskPath);
+        if (!bus_.installCard(config.burconDiskSlot, std::move(diskCard))) {
+            throw std::invalid_argument("cannot install Burcon disk card in configured slot");
+        }
     }
 }
 

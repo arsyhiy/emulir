@@ -59,6 +59,8 @@ bool UARTCard::hasTransmittedData() const noexcept {
 std::uint8_t UARTCard::readStatus() const {
     std::lock_guard<std::mutex> lock(mutex_);
     if (mits88SIO_) {
+        // MITS 88-SIO TX-ready is bit 7, active low; the transmitter is
+        // immediately ready in this functional, baudless UART model.
         return static_cast<std::uint8_t>(rxBuffer_.empty() ? 0x01 : 0x00);
     }
     return static_cast<std::uint8_t>(
@@ -76,6 +78,7 @@ std::uint8_t UARTCard::readData() {
 }
 
 void UARTCard::writeData(std::uint8_t value) {
+    std::lock_guard<std::mutex> lock(mutex_);
     txBuffer_.push(mits88SIO_ ? static_cast<std::uint8_t>(value & 0x7F) : value);
 }
 
