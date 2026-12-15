@@ -29,6 +29,7 @@ struct MachineConfig {
     bool installAltairDisk{false};
     std::size_t altairDiskSlot{4};
     const char* altairDiskPath{nullptr};
+    const char* altairDisk1Path{nullptr};
     bool frontPanel{true};
 };
 

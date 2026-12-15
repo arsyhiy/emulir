@@ -13,15 +13,27 @@ constexpr std::uint8_t WriteEnabled = 0x01;
 constexpr std::uint8_t ReadAvailable = 0x80;
 }
 
-AltairDiskCard::AltairDiskCard(const std::filesystem::path& imagePath)
+AltairDiskCard::AltairDiskCard(
+    const std::filesystem::path& imagePath,
+    const std::filesystem::path& secondImagePath)
     : image_(imagePath, std::ios::in | std::ios::out | std::ios::binary) {
     if (!image_) {
         throw std::runtime_error("Unable to open Altair disk image: " + imagePath.string());
     }
-    image_.seekg(0, std::ios::end);
-    const auto length = static_cast<std::streamoff>(image_.tellg());
-    if (length < 0 || static_cast<std::uintmax_t>(length) < ImageSize) {
-        throw std::runtime_error("Altair disk image is smaller than the 77x32x137-byte geometry");
+    auto validateImage = [](std::fstream& image, const std::filesystem::path& path) {
+        image.seekg(0, std::ios::end);
+        const auto length = static_cast<std::streamoff>(image.tellg());
+        if (length < 0 || static_cast<std::uintmax_t>(length) < ImageSize) {
+            throw std::runtime_error("Altair disk image is smaller than the 77x32x137-byte geometry: " + path.string());
+        }
+    };
+    validateImage(image_, imagePath);
+    if (!secondImagePath.empty()) {
+        secondImage_.open(secondImagePath, std::ios::in | std::ios::out | std::ios::binary);
+        if (!secondImage_) {
+            throw std::runtime_error("Unable to open Altair drive B image: " + secondImagePath.string());
+        }
+        validateImage(secondImage_, secondImagePath);
     }
     reset();
 }
@@ -35,27 +47,27 @@ std::uint8_t AltairDiskCard::input(std::uint8_t port) {
         return readStatus();
     }
     if (port == DiskControl) {
-        if ((flags_ & HeadLoaded) == 0) {
+        if ((flags_[drive_] & HeadLoaded) == 0) {
             return 0;
         }
         flushSector();
-        sector_ = static_cast<std::uint8_t>(sector_ + 1U);
-        if (sector_ >= SectorsPerTrack) {
-            sector_ = 0;
+        sectors_[drive_] = static_cast<std::uint8_t>(sectors_[drive_] + 1U);
+        if (sectors_[drive_] >= SectorsPerTrack) {
+            sectors_[drive_] = 0;
         }
-        byteIndex_ = 0xFF;
-        return static_cast<std::uint8_t>(0xC0 | (sector_ << 1U));
+        byteIndices_[drive_] = 0xFF;
+        return static_cast<std::uint8_t>(0xC0 | (sectors_[drive_] << 1U));
     }
     if (port == DiskData) {
-        if (drive_ > 7) {
+        if (drive_ > 7 || selectedImage() == nullptr) {
             return 0;
         }
-        if (byteIndex_ < 138) {
-            const auto index = byteIndex_++;
+        if (byteIndices_[drive_] < 138) {
+            const auto index = byteIndices_[drive_]++;
             return index < SectorSize ? buffer_[index] : 0xFF;
         }
         loadSector();
-        byteIndex_ = 1;
+        byteIndices_[drive_] = 1;
         return buffer_[0];
     }
     return 0xFF;
@@ -65,17 +77,20 @@ void AltairDiskCard::output(std::uint8_t port, std::uint8_t value) {
     if (port == DiskSelect) {
         flushSector();
         drive_ = static_cast<std::uint8_t>(value & 0x0F);
+        if (drive_ > 8) {
+            drive_ = 8;
+        }
         if ((value & 0x80) != 0) {
-            flags_ = 0;
-            sector_ = 0xFF;
-            byteIndex_ = 0xFF;
+            flags_[drive_] = 0;
+            sectors_[drive_] = 0xFF;
+            byteIndices_[drive_] = 0xFF;
             return;
         }
-        flags_ = 0x1A;
-        sector_ = 0xFF;
-        byteIndex_ = 0xFF;
-        if (track_ == 0) {
-            flags_ |= TrackZero;
+        flags_[drive_] = 0x1A;
+        sectors_[drive_] = 0xFF;
+        byteIndices_[drive_] = 0xFF;
+        if (tracks_[drive_] == 0) {
+            flags_[drive_] |= TrackZero;
         }
         return;
     }
@@ -84,46 +99,50 @@ void AltairDiskCard::output(std::uint8_t port, std::uint8_t value) {
             return;
         }
         flushSector();
-        if ((value & 0x01) != 0 && static_cast<std::size_t>(track_) + 1U < TrackCount) {
-            ++track_;
-            sector_ = 0xFF;
-            byteIndex_ = 0xFF;
+        if ((value & 0x01) != 0 && static_cast<std::size_t>(tracks_[drive_]) + 1U < TrackCount) {
+            ++tracks_[drive_];
+            sectors_[drive_] = 0xFF;
+            byteIndices_[drive_] = 0xFF;
         }
         if ((value & 0x02) != 0) {
-            if (track_ > 0) {
-                --track_;
-                sector_ = 0xFF;
-                byteIndex_ = 0xFF;
+            if (tracks_[drive_] > 0) {
+                --tracks_[drive_];
+                flushSector();
+                sectors_[drive_] = 0xFF;
+                byteIndices_[drive_] = 0xFF;
             }
-            if (track_ == 0) {
-                flags_ |= TrackZero;
+            if (tracks_[drive_] == 0) {
+                flags_[drive_] |= TrackZero;
             }
         }
+        flushSector();
         if ((value & 0x04) != 0) {
-            flags_ |= HeadLoaded | ReadAvailable;
+            flags_[drive_] |= HeadLoaded | ReadAvailable;
         }
         if ((value & 0x08) != 0) {
-            flags_ &= static_cast<std::uint8_t>(~(HeadLoaded | ReadAvailable));
-            sector_ = 0xFF;
-            byteIndex_ = 0xFF;
+            flags_[drive_] &= static_cast<std::uint8_t>(~(HeadLoaded | ReadAvailable));
+            sectors_[drive_] = 0xFF;
+            byteIndices_[drive_] = 0xFF;
         }
         if ((value & 0x80) != 0) {
-            byteIndex_ = 0;
-            flags_ |= WriteEnabled;
+            buffer_.fill(0);
+            byteIndices_[drive_] = 0;
+            flags_[drive_] |= WriteEnabled;
         }
         return;
     }
-    if (port == DiskData && drive_ <= 7 && (flags_ & WriteEnabled) != 0) {
-        if (byteIndex_ > 136) {
-            buffer_[byteIndex_] = value;
-            writeDirty_ = true;
+    if (port == DiskData && drive_ <= 7 && (flags_[drive_] & WriteEnabled) != 0) {
+        if (selectedImage() == nullptr) {
             return;
         }
-        buffer_[byteIndex_++] = value;
-        writeDirty_ = true;
-        if (byteIndex_ == 138) {
+        if (byteIndices_[drive_] > 136) {
+            buffer_[byteIndices_[drive_]] = value;
+            writeDirty_ = true;
             flushSector();
+            return;
         }
+        buffer_[byteIndices_[drive_]++] = value;
+        writeDirty_ = true;
     }
 }
 
@@ -131,53 +150,69 @@ std::uint8_t AltairDiskCard::readStatus() const noexcept {
     std::uint8_t logicalStatus = 0;
     if (drive_ <= 7) {
         logicalStatus |= 0x1A;
-        if (track_ == 0) {
+        if (tracks_[drive_] == 0) {
             logicalStatus |= TrackZero;
         }
     }
-    logicalStatus |= flags_ & static_cast<std::uint8_t>(HeadLoaded | ReadAvailable | WriteEnabled);
+    logicalStatus |= flags_[drive_] & static_cast<std::uint8_t>(HeadLoaded | ReadAvailable | WriteEnabled);
     return static_cast<std::uint8_t>(~logicalStatus);
 }
 
 void AltairDiskCard::reset() {
     flushSector();
-    track_ = 0;
-    sector_ = 0xFF;
-    byteIndex_ = 0xFF;
+    tracks_.fill(0);
+    sectors_.fill(0xFF);
+    byteIndices_.fill(0xFF);
+    flags_.fill(0);
     drive_ = 0;
-    flags_ = 0;
+}
+
+std::fstream* AltairDiskCard::selectedImage() noexcept {
+    if (drive_ == 0) {
+        return &image_;
+    }
+    return drive_ == 1 && secondImage_.is_open() ? &secondImage_ : nullptr;
+}
+
+const std::fstream* AltairDiskCard::selectedImage() const noexcept {
+    if (drive_ == 0) {
+        return &image_;
+    }
+    return drive_ == 1 && secondImage_.is_open() ? &secondImage_ : nullptr;
 }
 
 std::size_t AltairDiskCard::sectorOffset() const noexcept {
-    return (static_cast<std::size_t>(track_) * SectorsPerTrack + sector_) * SectorSize;
+    return (static_cast<std::size_t>(tracks_[drive_]) * SectorsPerTrack + sectors_[drive_]) * SectorSize;
 }
 
 void AltairDiskCard::flushSector() {
-    if (!writeDirty_ || drive_ > 7 || sector_ >= SectorsPerTrack) {
+    std::fstream* image = selectedImage();
+    if (!writeDirty_ || image == nullptr || sectors_[drive_] >= SectorsPerTrack) {
         writeDirty_ = false;
         return;
     }
-    image_.clear();
-    image_.seekp(static_cast<std::streamoff>(sectorOffset()), std::ios::beg);
-    image_.write(reinterpret_cast<const char*>(buffer_.data()), static_cast<std::streamsize>(SectorSize));
-    image_.flush();
-    if (!image_) {
+    image->clear();
+    image->seekp(static_cast<std::streamoff>(sectorOffset()), std::ios::beg);
+    image->write(reinterpret_cast<const char*>(buffer_.data()), static_cast<std::streamsize>(SectorSize));
+    image->flush();
+    if (!*image) {
         throw std::runtime_error("Failed to write Altair disk sector");
     }
     writeDirty_ = false;
-    flags_ &= static_cast<std::uint8_t>(~WriteEnabled);
-    byteIndex_ = 0xFF;
+    flags_[drive_] &= static_cast<std::uint8_t>(~WriteEnabled);
+    byteIndices_[drive_] = 0xFF;
 }
 
 void AltairDiskCard::loadSector() {
-    if (drive_ > 7 || sector_ >= SectorsPerTrack) {
+    std::fstream* image = selectedImage();
+    if (image == nullptr || sectors_[drive_] >= SectorsPerTrack) {
         buffer_.fill(0xFF);
         return;
     }
-    image_.clear();
-    image_.seekg(static_cast<std::streamoff>(sectorOffset()), std::ios::beg);
-    image_.read(reinterpret_cast<char*>(buffer_.data()), static_cast<std::streamsize>(SectorSize));
-    if (image_.gcount() != static_cast<std::streamsize>(SectorSize)) {
+    image->clear();
+    image->seekg(static_cast<std::streamoff>(sectorOffset()), std::ios::beg);
+    image->read(reinterpret_cast<char*>(buffer_.data()), static_cast<std::streamsize>(SectorSize));
+    if (image->gcount() != static_cast<std::streamsize>(SectorSize)) {
         throw std::runtime_error("Failed to read Altair disk sector");
     }
 }

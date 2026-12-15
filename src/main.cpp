@@ -27,6 +27,7 @@ struct Options {
     std::string imagePath;
     std::string burconDiskPath;
     std::string altairDiskPath;
+    std::string altairDisk1Path;
 };
 
 void printUsage(const char* executable) {
@@ -37,6 +38,7 @@ void printUsage(const char* executable) {
         << "  --bootwith <file>          Load BASIC image at 0x0000\n"
         << "  --burcon <disk-image>      Boot Burcon CP/M using an 88-DISK image\n"
         << "  --altair-cpm <disk-image>  Boot CP/M with Altair ROM and 88-DISK\n"
+        << "  --altair-disk1 <disk-image>  Attach drive B to --altair-cpm\n"
         << "  --help, -h                 Show this help\n";
 }
 
@@ -71,6 +73,13 @@ Options parseArguments(int argc, char* argv[]) {
                     "--altair-cpm requires a disk image path");
             }
             options.altairDiskPath = argv[++i];
+            continue;
+        }
+        if (argument == "--altair-disk1") {
+            if (i + 1 >= argc) {
+                throw std::invalid_argument("--altair-disk1 requires a disk image path");
+            }
+            options.altairDisk1Path = argv[++i];
             continue;
         }
         if (argument == "--bootwith") {
@@ -175,6 +184,9 @@ int main(int argc, char* argv[]) {
             throw std::invalid_argument(
                 "--altair-cpm cannot be combined with --burcon, --basic, or --bootwith");
         }
+        if (!options.altairDisk1Path.empty() && options.altairDiskPath.empty()) {
+            throw std::invalid_argument("--altair-disk1 requires --altair-cpm");
+        }
 
         if (!options.burconDiskPath.empty() &&
             (!options.imagePath.empty() || options.basicMode)) {
@@ -194,8 +206,14 @@ int main(int argc, char* argv[]) {
                     "Burcon bootstrap must be exactly 256 bytes");
             }
         } else if (altairDiskMode) {
-            if (std::filesystem::file_size(diskPath) < altair::s100::AltairDiskCard::ImageSize) {
-                throw std::runtime_error("Altair disk image is smaller than the 77x32x137-byte geometry");
+            const auto validateDiskImage = [](const std::string& path) {
+                if (std::filesystem::file_size(path) < altair::s100::AltairDiskCard::ImageSize) {
+                    throw std::runtime_error("Altair disk image is smaller than the 77x32x137-byte geometry: " + path);
+                }
+            };
+            validateDiskImage(diskPath);
+            if (!options.altairDisk1Path.empty()) {
+                validateDiskImage(options.altairDisk1Path);
             }
         } else if (!options.imagePath.empty()) {
             image = loadImage(options.imagePath);
@@ -218,6 +236,8 @@ int main(int argc, char* argv[]) {
             } else {
                 config.installAltairDisk = true;
                 config.altairDiskPath = diskPath.c_str();
+                config.altairDisk1Path = options.altairDisk1Path.empty()
+                    ? nullptr : options.altairDisk1Path.c_str();
             }
         } else if (altairBasic) {
             config.ramBase = 0x0000;

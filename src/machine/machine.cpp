@@ -68,7 +68,9 @@ Machine::Machine(const MachineConfig& config)
         if (config.altairDiskPath == nullptr) {
             throw std::invalid_argument("Altair disk image path is missing");
         }
-        auto diskCard = std::make_unique<s100::AltairDiskCard>(config.altairDiskPath);
+        auto diskCard = std::make_unique<s100::AltairDiskCard>(
+            config.altairDiskPath,
+            config.altairDisk1Path != nullptr ? config.altairDisk1Path : "");
         if (!bus_.installCard(config.altairDiskSlot, std::move(diskCard))) {
             throw std::invalid_argument("cannot install Altair disk card in configured slot");
         }

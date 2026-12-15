@@ -57,6 +57,14 @@ add_executable(altair-io-test
     src/machine/s100/s100_bus.cpp
     src/machine/cards/s100_uart_card.cpp
 )
+add_executable(altair-disk-test
+    tests/altair_disk_test.cpp
+    src/machine/cards/altair_disk_card.cpp
+)
+target_include_directories(altair-disk-test PRIVATE
+    ${PROJECT_SOURCE_DIR}/src
+)
+add_test(NAME altair-disk-test COMMAND altair-disk-test)
 add_executable(burcon-dcd-test
     tests/burcon_dcd_test.cpp
     src/machine/cards/burcon_dcd.cpp

@@ -17,7 +17,9 @@ public:
     static constexpr std::size_t SectorSize = 137;
     static constexpr std::size_t ImageSize = TrackCount * SectorsPerTrack * SectorSize;
 
-    explicit AltairDiskCard(const std::filesystem::path& imagePath);
+    explicit AltairDiskCard(
+        const std::filesystem::path& imagePath,
+        const std::filesystem::path& secondImagePath = {});
 
     [[nodiscard]] bool selectsIO(std::uint8_t port) const noexcept override;
     [[nodiscard]] std::uint8_t input(std::uint8_t port) override;
@@ -25,18 +27,21 @@ public:
     void reset() override;
 
 private:
+    [[nodiscard]] std::fstream* selectedImage() noexcept;
+    [[nodiscard]] const std::fstream* selectedImage() const noexcept;
     [[nodiscard]] std::uint8_t readStatus() const noexcept;
     [[nodiscard]] std::size_t sectorOffset() const noexcept;
     void flushSector();
     void loadSector();
 
     std::fstream image_;
+    std::fstream secondImage_;
     std::array<std::uint8_t, SectorSize + 1> buffer_{};
-    std::uint8_t track_{0};
-    std::uint8_t sector_{0xFF};
-    std::uint8_t byteIndex_{0xFF};
+    std::array<std::uint8_t, 9> tracks_{};
+    std::array<std::uint8_t, 9> sectors_{};
+    std::array<std::uint8_t, 9> byteIndices_{};
     std::uint8_t drive_{0};
-    std::uint8_t flags_{0};
+    std::array<std::uint8_t, 9> flags_{};
     bool writeDirty_{false};
 };
 
