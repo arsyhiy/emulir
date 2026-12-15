@@ -1,5 +1,6 @@
 #include "altair_disk_card.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace altair::s100 {
@@ -64,7 +65,7 @@ std::uint8_t AltairDiskCard::input(std::uint8_t port) {
         }
         if (byteIndices_[drive_] < 138) {
             const auto index = byteIndices_[drive_]++;
-            return index < SectorSize ? buffer_[index] : 0xFF;
+            return buffer_[index];
         }
         loadSector();
         byteIndices_[drive_] = 1;
@@ -137,7 +138,6 @@ void AltairDiskCard::output(std::uint8_t port, std::uint8_t value) {
         }
         if (byteIndices_[drive_] > 136) {
             buffer_[byteIndices_[drive_]] = value;
-            writeDirty_ = true;
             flushSector();
             return;
         }
@@ -145,7 +145,6 @@ void AltairDiskCard::output(std::uint8_t port, std::uint8_t value) {
         writeDirty_ = true;
     }
 }
-
 std::uint8_t AltairDiskCard::readStatus() const noexcept {
     std::uint8_t logicalStatus = 0;
     if (drive_ <= 7) {
@@ -191,7 +190,7 @@ void AltairDiskCard::flushSector() {
         writeDirty_ = false;
         return;
     }
-    image->clear();
+    std::fill_n(buffer_.begin() + byteIndices_[drive_], SectorSize + 1U - byteIndices_[drive_], 0);
     image->seekp(static_cast<std::streamoff>(sectorOffset()), std::ios::beg);
     image->write(reinterpret_cast<const char*>(buffer_.data()), static_cast<std::streamsize>(SectorSize));
     image->flush();
