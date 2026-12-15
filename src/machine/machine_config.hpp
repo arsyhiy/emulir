@@ -26,6 +26,9 @@ struct MachineConfig {
     bool installBurconDisk{false};
     std::size_t burconDiskSlot{3};
     const char* burconDiskPath{nullptr};
+    bool installAltairDisk{false};
+    std::size_t altairDiskSlot{4};
+    const char* altairDiskPath{nullptr};
     bool frontPanel{true};
 };
 

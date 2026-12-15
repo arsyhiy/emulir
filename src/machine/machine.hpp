@@ -8,6 +8,8 @@
 #include "frontpanel/frontpanel.hpp"
 #include "machine_config.hpp"
 
+#include "cards/burcon_dcd.hpp"
+#include "cards/altair_disk_card.hpp"
 #include <cstddef>
 #include <cstdint>
 

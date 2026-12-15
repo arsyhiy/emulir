@@ -15,7 +15,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <filesystem>
 
+#include "machine/altair_boot_rom.hpp"
 namespace {
 
 constexpr std::size_t BASIC_MAX_SIZE = 0xC000;
@@ -24,7 +26,7 @@ struct Options {
     bool basicMode = false;
     std::string imagePath;
     std::string burconDiskPath;
-
+    std::string altairDiskPath;
 };
 
 void printUsage(const char* executable) {
@@ -34,6 +36,7 @@ void printUsage(const char* executable) {
         << "  --basic                    Start Altair BASIC profile\n"
         << "  --bootwith <file>          Load BASIC image at 0x0000\n"
         << "  --burcon <disk-image>      Boot Burcon CP/M using an 88-DISK image\n"
+        << "  --altair-cpm <disk-image>  Boot CP/M with Altair ROM and 88-DISK\n"
         << "  --help, -h                 Show this help\n";
 }
 
@@ -60,6 +63,14 @@ Options parseArguments(int argc, char* argv[]) {
                     "--burcon requires a disk image path");
             }
             options.burconDiskPath = argv[++i];
+            continue;
+        }
+        if (argument == "--altair-cpm") {
+            if (i + 1 >= argc) {
+                throw std::invalid_argument(
+                    "--altair-cpm requires a disk image path");
+            }
+            options.altairDiskPath = argv[++i];
             continue;
         }
         if (argument == "--bootwith") {
@@ -159,19 +170,32 @@ int main(int argc, char* argv[]) {
     try {
         const Options options = parseArguments(argc, argv);
 
+        if (!options.altairDiskPath.empty() &&
+            (!options.burconDiskPath.empty() || !options.imagePath.empty() || options.basicMode)) {
+            throw std::invalid_argument(
+                "--altair-cpm cannot be combined with --burcon, --basic, or --bootwith");
+        }
+
         if (!options.burconDiskPath.empty() &&
             (!options.imagePath.empty() || options.basicMode)) {
             throw std::invalid_argument(
                 "--burcon cannot be combined with --basic or --bootwith");
         }
 
+        const bool altairDiskMode = !options.altairDiskPath.empty();
         const bool burconMode = !options.burconDiskPath.empty();
+        const std::string& diskPath = altairDiskMode
+            ? options.altairDiskPath : options.burconDiskPath;
         std::vector<std::uint8_t> image;
         if (burconMode) {
             image = loadImage("burcon/dbl.bin");
             if (image.size() != 0x100) {
                 throw std::runtime_error(
                     "Burcon bootstrap must be exactly 256 bytes");
+            }
+        } else if (altairDiskMode) {
+            if (std::filesystem::file_size(diskPath) < altair::s100::AltairDiskCard::ImageSize) {
+                throw std::runtime_error("Altair disk image is smaller than the 77x32x137-byte geometry");
             }
         } else if (!options.imagePath.empty()) {
             image = loadImage(options.imagePath);
@@ -183,13 +207,18 @@ int main(int argc, char* argv[]) {
                 "4K BASIC 4.0", "4K BASIC 4.0" + 12) != image.end();
         altair::MachineConfig config;
 
-        if (burconMode) {
+        if (burconMode || altairDiskMode) {
             config.ramBase = 0x0000;
             config.ramSize = 0x10000;
             config.mits88SIO = false;
             config.uartBasePort = 0x10;
-            config.installBurconDisk = true;
-            config.burconDiskPath = options.burconDiskPath.c_str();
+            if (burconMode) {
+                config.installBurconDisk = true;
+                config.burconDiskPath = diskPath.c_str();
+            } else {
+                config.installAltairDisk = true;
+                config.altairDiskPath = diskPath.c_str();
+            }
         } else if (altairBasic) {
             config.ramBase = 0x0000;
             config.ramSize = image.size() > 0x1000 && !basic40 ? 0x2000 : 0x1000;
@@ -211,7 +240,7 @@ int main(int argc, char* argv[]) {
         machine.powerOn();
 
         machine.bus().setSenseSwitches(
-            burconMode ? 0x00 : altairBasic
+            (burconMode || altairDiskMode) ? 0x00 : altairBasic
                 ? (basic40 ? 0x08 : image.size() > 0x1000 ? 0x38 : 0x00)
                 : 0xFF);
 
@@ -221,10 +250,17 @@ int main(int argc, char* argv[]) {
                 static_cast<std::uint16_t>(loadAddress + i), image[i]);
         }
 
+        if (altairDiskMode) {
+            for (std::size_t i = 0; i < altair::AltairBootRom.size(); ++i) {
+                machine.bus().writeMemory(
+                    static_cast<std::uint16_t>(0xFF00 + i), altair::AltairBootRom[i]);
+            }
+        }
+
         printConfiguration(config,
-            burconMode ? "Burcon CP/M bootstrap" :
+            altairDiskMode ? "Altair 88-DISK ROM CP/M" : burconMode ? "Burcon CP/M bootstrap" :
                 altairBasic ? "Altair BASIC" : "Legacy firmware",
-            burconMode ? options.burconDiskPath : options.imagePath);
+            (burconMode || altairDiskMode) ? diskPath : options.imagePath);
 
         if (!machine.uartCard()) {
             throw std::runtime_error(
@@ -256,9 +292,9 @@ int main(int argc, char* argv[]) {
                 });
 
             cpuThread = std::thread(
-                [&machine, &stopCPU, burconMode]() {
+                [&machine, &stopCPU, burconMode, altairDiskMode]() {
                     try {
-                        machine.cpu().start(burconMode ? 0xFF00 : 0x0000);
+                        machine.cpu().start((burconMode || altairDiskMode) ? 0xFF00 : 0x0000);
 
                         while (!stopCPU.load()) {
                             machine.cpu().step();
@@ -275,7 +311,8 @@ int main(int argc, char* argv[]) {
                 });
 
             std::cout
-                << (burconMode ? "Burcon CP/M bootstrap profile"
+                << (altairDiskMode ? "Altair 88-DISK ROM CP/M profile"
+                    : burconMode ? "Burcon CP/M bootstrap profile"
                     : altairBasic ? "Altair BASIC profile"
                     : "Legacy firmware profile")
                 << " active.\n";

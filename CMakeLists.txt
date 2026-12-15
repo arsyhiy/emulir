@@ -36,6 +36,7 @@ add_executable(8080-computer
     src/machine/cards/s100_ram_card.cpp
     src/machine/cards/s100_rom_card.cpp
     src/machine/cards/s100_uart_card.cpp
+    src/machine/cards/altair_disk_card.cpp
     src/machine/cards/burcon_dcd.cpp
 
     # Front panel CLI

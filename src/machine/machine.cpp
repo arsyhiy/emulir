@@ -8,6 +8,7 @@
 #include "cards/s100_rom_card.hpp"
 
 #include "cards/burcon_dcd.hpp"
+#include "cards/altair_disk_card.hpp"
 #include <memory>
 #include <stdexcept>
 
@@ -61,6 +62,15 @@ Machine::Machine(const MachineConfig& config)
         auto diskCard = std::make_unique<s100::BurconDCDCard>(config.burconDiskPath);
         if (!bus_.installCard(config.burconDiskSlot, std::move(diskCard))) {
             throw std::invalid_argument("cannot install Burcon disk card in configured slot");
+        }
+    }
+    if (config.installAltairDisk) {
+        if (config.altairDiskPath == nullptr) {
+            throw std::invalid_argument("Altair disk image path is missing");
+        }
+        auto diskCard = std::make_unique<s100::AltairDiskCard>(config.altairDiskPath);
+        if (!bus_.installCard(config.altairDiskSlot, std::move(diskCard))) {
+            throw std::invalid_argument("cannot install Altair disk card in configured slot");
         }
     }
 }
