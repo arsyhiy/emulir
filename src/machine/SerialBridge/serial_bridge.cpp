@@ -1,4 +1,12 @@
+/*
+
+serial_bridge.cpp: serial bridge between user's terminal and uart 
+
+*/
+
+
 #include "machine/SerialBridge/serial_bridge.hpp"
+
 
 #include <sys/select.h>
 #include <arpa/inet.h>
@@ -12,13 +20,14 @@
 
 namespace terminal {
 namespace {
-constexpr std::uint16_t PORT = 8765;
-constexpr auto POLL_DELAY = std::chrono::milliseconds(2);
+constexpr std::uint16_t PORT = 8765; // на самом деле может даже не плохо превратить это переменную в конфиге или флаг
+constexpr auto POLL_DELAY = std::chrono::milliseconds(2);// я не знаю хорошее ли это идея но нужно будет проверить. 
 }
 
 SerialBridge::SerialBridge(altair::s100::UARTCard& uart) noexcept 
-    : uart_(uart) {}
+    : uart_(uart) {} // еще не когда не видел чтобы так писали функцию
 
+// если так подумать это сервер которые принемает ввод и отправляет вывод через порт в uart
 void SerialBridge::run(const std::atomic<bool>& stopRequested) {
     const int server = ::socket(AF_INET, SOCK_STREAM, 0);
     if (server < 0) {
@@ -54,12 +63,12 @@ void SerialBridge::run(const std::atomic<bool>& stopRequested) {
         timeval clientTimeout{0, 100000};
         ::setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &clientTimeout, sizeof(clientTimeout));
         
-        std::uint8_t input[1024];
+        std::uint8_t input[1024]; //  количество ввода ограниченно но я думаю что одновременно столько ни кто не будет вводить 
         while (!stopRequested.load()) {
             const ssize_t count = ::recv(client, input, sizeof(input), 0);
             if (count > 0) {
                 for (ssize_t i = 0; i < count; ++i) {
-                    uart_.receiveByte(input[i]);
+                    uart_.receiveByte(input[i]);// тоесть как я говорил мы отправляем потом в uart
                 }
             } else if (count == 0) {
                 break;
@@ -67,10 +76,10 @@ void SerialBridge::run(const std::atomic<bool>& stopRequested) {
                 break;
             }
 
-            std::uint8_t output[1024];
+            std::uint8_t output[1024];// и столько же не больше отправляем. это я думаю может стать горлошком бутылки 
             std::size_t length = 0;
             std::uint8_t byte;
-            while (length < sizeof(output) && uart_.transmittedByte(byte)) {
+            while (length < sizeof(output) && uart_.transmittedByte(byte)) { //  а также принимает из  uart и отпровляем пользователю в терминал 
                 output[length++] = byte;
             }
             if (length) {
