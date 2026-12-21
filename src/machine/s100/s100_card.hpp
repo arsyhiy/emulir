@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+// честно я прочитал класс и я до не понял что этот класс s-100 делает его шиной s-100
 namespace altair::s100 {
 
 // Base class for all S-100 cards.
