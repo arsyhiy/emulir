@@ -46,7 +46,7 @@ add_executable(8080-computer
     src/machine/cpu/cpu.cpp
 
     # Terminal/serial bridge
-    src/terminal/serial_bridge.cpp
+    src/machine/SerialBridge/serial_bridge.cpp
 
     # Intel 8080 emulator
     third_party/8080/i8080.c
@@ -75,7 +75,7 @@ target_include_directories(burcon-dcd-test PRIVATE
 add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
 add_executable(serial-bridge-test
     tests/serial_bridge_test.cpp
-    src/terminal/serial_bridge.cpp
+    src/machine/SerialBridge/serial_bridge.cpp
     src/machine/cards/s100_uart_card.cpp
 )
 target_include_directories(serial-bridge-test PRIVATE

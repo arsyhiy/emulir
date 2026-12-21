@@ -1,4 +1,4 @@
-#include "terminal/serial_bridge.hpp"
+#include "machine/SerialBridge/serial_bridge.hpp"
 
 #include <sys/select.h>
 #include <arpa/inet.h>

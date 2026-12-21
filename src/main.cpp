@@ -1,7 +1,7 @@
 #include "machine/altair_boot_rom.hpp"
 #include "machine/frontpanel/cli_panel.hpp"
 #include "machine/machine.hpp"
-#include "terminal/serial_bridge.hpp"
+#include "machine/SerialBridge/serial_bridge.hpp"
 
 #include <algorithm>
 #include <atomic>
