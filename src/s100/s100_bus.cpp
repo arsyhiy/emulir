@@ -202,8 +202,7 @@ MemoryCard* S100Bus::findMemoryCard(std::uint16_t address)
         selected = card;
     }
 
-    return selected;
-}
+    return selected;}
 
 IOCard* S100Bus::findIOCard(std::uint8_t port)
 {

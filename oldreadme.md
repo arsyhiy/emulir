@@ -98,4 +98,3 @@ ctest --test-dir build -R burcon-dcd-test --output-on-failure
 
 Детали известных ограничений и оставшихся проверок: `plan.md` → **Целевой сценарий: Burcon CP/M 2.2**.
 
-
