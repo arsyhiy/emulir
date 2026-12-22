@@ -1,4 +1,4 @@
-#include "machine.hpp"
+#include "altair.hpp"
 
 #include "power_suply.hpp"
 

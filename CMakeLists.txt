@@ -36,29 +36,29 @@ add_executable(8080-computer
     src/main.cpp
 
     # S-100 bus and prototype machine
-    src/machine/s100/s100_bus.cpp
+    src/s100/s100_bus.cpp
 
     # Machine and system components
-    src/machine/machine.cpp
-    src/machine/clock/system_clock.cpp
-    src/machine/power/power_suply.cpp
-    src/machine/frontpanel/frontpanel.cpp
+    src/altair.cpp
+    src/clock/system_clock.cpp
+    src/power/power_suply.cpp
+    src/frontpanel/frontpanel.cpp
 
     # S-100 cards
-    src/machine/cards/s100_ram_card.cpp
-    src/machine/cards/s100_rom_card.cpp
-    src/machine/cards/s100_uart_card.cpp
-    src/machine/cards/altair_disk_card.cpp
-    src/machine/cards/burcon_dcd.cpp
+    src/cards/s100_ram_card.cpp
+    src/cards/s100_rom_card.cpp
+    src/cards/s100_uart_card.cpp
+    src/cards/altair_disk_card.cpp
+    src/cards/burcon_dcd.cpp
 
     # Front panel CLI
-    src/machine/frontpanel/cli_panel.cpp
+    src/frontpanel/cli_panel.cpp
 
     # CPU
-    src/machine/cpu/cpu.cpp
+    src/cpu/cpu.cpp
 
     # Terminal/serial bridge
-    src/machine/SerialBridge/serial_bridge.cpp
+    src/SerialBridge/serial_bridge.cpp
 
     # Intel 8080 emulator
     third_party/8080/i8080.c
@@ -88,8 +88,8 @@ endif()
 # Altair I/O test
 add_executable(altair-io-test
     tests/altair_io_test.cpp
-    src/machine/s100/s100_bus.cpp
-    src/machine/cards/s100_uart_card.cpp
+    src/s100/s100_bus.cpp
+    src/cards/s100_uart_card.cpp
 )
 
 target_include_directories(altair-io-test PRIVATE
@@ -102,7 +102,7 @@ add_test(NAME altair-io-test COMMAND altair-io-test)
 # Altair disk test
 add_executable(altair-disk-test
     tests/altair_disk_test.cpp
-    src/machine/cards/altair_disk_card.cpp
+    src/cards/altair_disk_card.cpp
 )
 
 target_include_directories(altair-disk-test PRIVATE
@@ -114,7 +114,7 @@ add_test(NAME altair-disk-test COMMAND altair-disk-test)
 # Burcon DCD test
 add_executable(burcon-dcd-test
     tests/burcon_dcd_test.cpp
-    src/machine/cards/burcon_dcd.cpp
+    src/cards/burcon_dcd.cpp
 )
 
 target_include_directories(burcon-dcd-test PRIVATE
@@ -126,8 +126,8 @@ add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
 # Serial bridge test
 add_executable(serial-bridge-test
     tests/serial_bridge_test.cpp
-    src/machine/SerialBridge/serial_bridge.cpp
-    src/machine/cards/s100_uart_card.cpp
+    src/SerialBridge/serial_bridge.cpp
+    src/cards/s100_uart_card.cpp
 )
 
 target_include_directories(serial-bridge-test PRIVATE

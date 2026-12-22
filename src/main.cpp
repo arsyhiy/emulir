@@ -2,7 +2,7 @@
 #include "cli_panel.hpp"//  может перенести его подключение в machine?
 #include "serial_bridge.hpp" //  может перенести его подключение в machine?
 
-#include "machine.hpp"
+#include "altair.hpp"
 
 #include <algorithm>
 #include <atomic>
