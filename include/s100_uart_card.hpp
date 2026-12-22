@@ -9,7 +9,7 @@
 #include <mutex>
 
 
-#include "../s100/s100_card.hpp"
+#include "s100_card.hpp"
 
 namespace altair::s100 {
 

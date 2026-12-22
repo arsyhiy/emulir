@@ -1,15 +1,17 @@
 #pragma once
 
-#include "cpu/cpu.hpp"
-#include "cards/s100_uart_card.hpp"
-#include "s100/s100_bus.hpp"
-#include "clock/system_clock.hpp"
-#include "power/power_suply.hpp"
-#include "frontpanel/frontpanel.hpp"
+#include "cpu.hpp"
+#include "s100_uart_card.hpp"
+#include "s100_bus.hpp"
+#include "system_clock.hpp"
+#include "power_suply.hpp"
+#include "frontpanel.hpp"
 #include "machine_config.hpp"
 
-#include "cards/burcon_dcd.hpp"
-#include "cards/altair_disk_card.hpp"
+#include "burcon_dcd.hpp"
+#include "altair_disk_card.hpp"
+
+
 #include <cstddef>
 #include <cstdint>
 

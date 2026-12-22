@@ -1,4 +1,4 @@
-#include "machine/cards/altair_disk_card.hpp"
+#include "altair_disk_card.hpp"
 
 #include <array>
 #include <cassert>

@@ -4,19 +4,18 @@
 #include <cstring>
 #include <vector>
 
-#include "../s100/s100_card.hpp"
+#include "s100_card.hpp"
 
 namespace altair::s100 {
 
-// S-100 ROM card implementing MemoryCard interface
-// ROM regions are read-only; writes are silently ignored
-class ROMCard : public MemoryCard {
+// S-100 RAM card implementing MemoryCard interface
+class RAMCard : public MemoryCard {
 public:
-    // Create a ROM card for the specified address range
-    explicit ROMCard(std::uint16_t baseAddress, std::size_t size);
+    // Create a RAM card for the specified address range
+    explicit RAMCard(std::uint16_t baseAddress, std::size_t size);
 
-    ROMCard(const ROMCard&) = delete;
-    ROMCard& operator=(const ROMCard&) = delete;
+    RAMCard(const RAMCard&) = delete;
+    RAMCard& operator=(const RAMCard&) = delete;
 
     // MemoryCard interface
     [[nodiscard]] bool selectsMemory(
@@ -40,9 +39,6 @@ public:
     [[nodiscard]] std::size_t size() const noexcept { return memory_.size(); }
     [[nodiscard]] std::uint8_t* data() noexcept { return memory_.data(); }
     [[nodiscard]] const std::uint8_t* data() const noexcept { return memory_.data(); }
-
-    // Load ROM from file
-    [[nodiscard]] bool loadFromFile(const char* filepath);
 
 private:
     std::uint16_t baseAddress_;

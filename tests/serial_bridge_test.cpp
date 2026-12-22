@@ -1,5 +1,5 @@
-#include "machine/cards/s100_uart_card.hpp"
-#include "machine/SerialBridge/serial_bridge.hpp"
+#include "s100_uart_card.hpp"
+#include "serial_bridge.hpp"
 
 #include <atomic>
 #include <cassert>

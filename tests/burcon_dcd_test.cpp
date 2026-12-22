@@ -1,4 +1,4 @@
-#include "machine/cards/burcon_dcd.hpp"
+#include "burcon_dcd.hpp"
 
 #include <algorithm>
 #include <array>

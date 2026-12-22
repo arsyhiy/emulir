@@ -8,9 +8,11 @@ project(8080HomeComputer
     LANGUAGES C CXX
 )
 
+# Dependencies
 find_package(SDL2 REQUIRED)
 find_package(OpenGL REQUIRED)
 
+# Language standards
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
@@ -18,8 +20,18 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-
 enable_testing()
+
+# Common include directories
+set(PROJECT_INCLUDE_DIR
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+set(THIRD_PARTY_INCLUDE_DIR
+    ${PROJECT_SOURCE_DIR}/third_party/8080
+)
+
+# Main application
 add_executable(8080-computer
     src/main.cpp
 
@@ -52,44 +64,9 @@ add_executable(8080-computer
     third_party/8080/i8080.c
 )
 
-add_executable(altair-io-test
-    tests/altair_io_test.cpp
-    src/machine/s100/s100_bus.cpp
-    src/machine/cards/s100_uart_card.cpp
-)
-add_executable(altair-disk-test
-    tests/altair_disk_test.cpp
-    src/machine/cards/altair_disk_card.cpp
-)
-target_include_directories(altair-disk-test PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-)
-add_test(NAME altair-disk-test COMMAND altair-disk-test)
-add_executable(burcon-dcd-test
-    tests/burcon_dcd_test.cpp
-    src/machine/cards/burcon_dcd.cpp
-)
-target_include_directories(burcon-dcd-test PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-)
-add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
-add_executable(serial-bridge-test
-    tests/serial_bridge_test.cpp
-    src/machine/SerialBridge/serial_bridge.cpp
-    src/machine/cards/s100_uart_card.cpp
-)
-target_include_directories(serial-bridge-test PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-)
-add_test(NAME serial-bridge-test COMMAND serial-bridge-test)
-target_include_directories(altair-io-test PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-    ${PROJECT_SOURCE_DIR}/third_party/8080
-)
-
 target_include_directories(8080-computer PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-    ${PROJECT_SOURCE_DIR}/third_party/8080
+    ${PROJECT_INCLUDE_DIR}
+    ${THIRD_PARTY_INCLUDE_DIR}
 )
 
 target_link_libraries(8080-computer PRIVATE
@@ -97,6 +74,7 @@ target_link_libraries(8080-computer PRIVATE
     OpenGL::GL
 )
 
+# Compiler warnings
 if(MSVC)
     target_compile_options(8080-computer PRIVATE /W4)
 else()
@@ -106,3 +84,54 @@ else()
         -Wpedantic
     )
 endif()
+
+# Altair I/O test
+add_executable(altair-io-test
+    tests/altair_io_test.cpp
+    src/machine/s100/s100_bus.cpp
+    src/machine/cards/s100_uart_card.cpp
+)
+
+target_include_directories(altair-io-test PRIVATE
+    ${PROJECT_INCLUDE_DIR}
+    ${THIRD_PARTY_INCLUDE_DIR}
+)
+
+add_test(NAME altair-io-test COMMAND altair-io-test)
+
+# Altair disk test
+add_executable(altair-disk-test
+    tests/altair_disk_test.cpp
+    src/machine/cards/altair_disk_card.cpp
+)
+
+target_include_directories(altair-disk-test PRIVATE
+    ${PROJECT_INCLUDE_DIR}
+)
+
+add_test(NAME altair-disk-test COMMAND altair-disk-test)
+
+# Burcon DCD test
+add_executable(burcon-dcd-test
+    tests/burcon_dcd_test.cpp
+    src/machine/cards/burcon_dcd.cpp
+)
+
+target_include_directories(burcon-dcd-test PRIVATE
+    ${PROJECT_INCLUDE_DIR}
+)
+
+add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
+
+# Serial bridge test
+add_executable(serial-bridge-test
+    tests/serial_bridge_test.cpp
+    src/machine/SerialBridge/serial_bridge.cpp
+    src/machine/cards/s100_uart_card.cpp
+)
+
+target_include_directories(serial-bridge-test PRIVATE
+    ${PROJECT_INCLUDE_DIR}
+)
+
+add_test(NAME serial-bridge-test COMMAND serial-bridge-test)

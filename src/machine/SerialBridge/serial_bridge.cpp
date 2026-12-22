@@ -5,7 +5,7 @@ serial_bridge.cpp: serial bridge between user's terminal and uart
 */
 
 
-#include "machine/SerialBridge/serial_bridge.hpp"
+#include "serial_bridge.hpp"
 
 
 #include <sys/select.h>

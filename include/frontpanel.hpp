@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../s100/s100_bus.hpp"
-#include "../power/power_suply.hpp"
+#include "s100_bus.hpp"
+#include "power_suply.hpp"
 
 #include <cstdint>
 
