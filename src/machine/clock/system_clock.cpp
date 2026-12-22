@@ -1,4 +1,3 @@
-
 #include "system_clock.hpp"
 
 #include <stdexcept>

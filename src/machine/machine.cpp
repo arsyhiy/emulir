@@ -1,14 +1,19 @@
 #include "machine.hpp"
+
 #include "power/power_suply.hpp"
+
 #include "clock/system_clock.hpp"
+
 #include "frontpanel/frontpanel.hpp"
+
 #include "machine_config.hpp"
+
 #include "cards/s100_ram_card.hpp"
 #include "cards/s100_uart_card.hpp"
 #include "cards/s100_rom_card.hpp"
-
 #include "cards/burcon_dcd.hpp"
 #include "cards/altair_disk_card.hpp"
+
 #include <memory>
 #include <stdexcept>
 

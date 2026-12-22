@@ -1,7 +1,8 @@
-#include "machine/altair_boot_rom.hpp"
-#include "machine/frontpanel/cli_panel.hpp"
+#include "machine/altair_boot_rom.hpp"//  может перенести его подключение в machine?
+#include "machine/frontpanel/cli_panel.hpp"//  может перенести его подключение в machine?
+#include "machine/SerialBridge/serial_bridge.hpp" //  может перенести его подключение в machine?
+
 #include "machine/machine.hpp"
-#include "machine/SerialBridge/serial_bridge.hpp"
 
 #include <algorithm>
 #include <atomic>
