@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <fstream>
 
-#include "s100/s100_card.hpp"
+#include "s100/s100_cards.hpp"
 
 namespace altair::s100 {
 

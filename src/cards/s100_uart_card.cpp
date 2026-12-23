@@ -1,4 +1,4 @@
-#include "s100/s100_uart_card.hpp"
+#include "cards/s100_uart_card.hpp"
 #include <mutex>
 
 namespace altair::s100 {

@@ -1,4 +1,4 @@
-#include "s100/s100_ram_card.hpp"
+#include "cards/s100_ram_card.hpp"
 
 
 namespace altair::s100 {

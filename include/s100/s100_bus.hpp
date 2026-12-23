@@ -1,7 +1,7 @@
 #pragma once
 
-#include "s100_card.hpp"
-#include "s100_bus_master.hpp"
+#include "s100/s100_cards.hpp"
+#include "s100/s100_bus_master.hpp"
 
 #include <cstddef>
 #include <cstdint>

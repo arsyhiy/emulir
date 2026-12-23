@@ -1,4 +1,4 @@
-#include "s100/s100_rom_card.hpp"
+#include "cards/s100_rom_card.hpp"
 
 #include <cstdio>
 
