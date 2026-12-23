@@ -1,8 +1,9 @@
 #pragma once
 
+#include "s100/s100_uart_card.hpp"
+#include "s100/s100_bus.hpp"
+
 #include "cpu.hpp"
-#include "s100_uart_card.hpp"
-#include "s100_bus.hpp"
 #include "system_clock.hpp"
 #include "power_suply.hpp"
 #include "frontpanel.hpp"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "s100_bus.hpp"
+#include "s100/s100_bus.hpp"
 
 #include <cstdint>
 

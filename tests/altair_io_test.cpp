@@ -1,5 +1,5 @@
-#include "s100_uart_card.hpp"
-#include "s100_bus.hpp"
+#include "s100/s100_uart_card.hpp"
+#include "s100/s100_bus.hpp"
 
 #include <cassert>
 #include <cstdint>

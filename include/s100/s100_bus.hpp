@@ -1,6 +1,3 @@
-
-
-
 #pragma once
 
 #include "s100_card.hpp"

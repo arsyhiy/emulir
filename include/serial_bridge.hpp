@@ -1,6 +1,6 @@
 #pragma once
 
-#include "s100_uart_card.hpp"
+#include "s100/s100_uart_card.hpp"
 
 #include <atomic>
 

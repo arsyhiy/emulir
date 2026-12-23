@@ -8,9 +8,10 @@
 
 #include "machine_config.hpp"
 
-#include "s100_ram_card.hpp"
-#include "s100_uart_card.hpp"
-#include "s100_rom_card.hpp"
+#include "s100/s100_ram_card.hpp"
+#include "s100/s100_uart_card.hpp"
+#include "s100/s100_rom_card.hpp"
+
 #include "burcon_dcd.hpp"
 #include "altair_disk_card.hpp"
 

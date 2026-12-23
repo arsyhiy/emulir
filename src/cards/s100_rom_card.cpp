@@ -1,4 +1,5 @@
-#include "s100_rom_card.hpp"
+#include "s100/s100_rom_card.hpp"
+
 #include <cstdio>
 
 namespace altair::s100 {
