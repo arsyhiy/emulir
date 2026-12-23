@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 namespace altair {
 
@@ -17,7 +18,7 @@ struct MachineConfig {
     std::size_t romSlot{2};
     std::uint16_t romBase{0x0000};
     std::size_t romSize{0};
-    const char* romPath{nullptr};
+    std::string romPath;
 
     bool installUART{true};
     std::size_t uartSlot{1};
@@ -25,11 +26,11 @@ struct MachineConfig {
     std::uint8_t uartBasePort{0x50};
     bool installBurconDisk{false};
     std::size_t burconDiskSlot{3};
-    const char* burconDiskPath{nullptr};
+    std::string burconDiskPath;
     bool installAltairDisk{false};
     std::size_t altairDiskSlot{4};
-    const char* altairDiskPath{nullptr};
-    const char* altairDisk1Path{nullptr};
+    std::string altairDiskPath;
+    std::string altairDisk1Path;
     bool frontPanel{true};
 };
 
