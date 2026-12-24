@@ -26,10 +26,10 @@ set(THIRD_PARTY_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/third_party/8080)
 add_library(altair_core STATIC
     src/altair.cpp
     src/MachineBuilder/MachineBuilder.cpp
-    src/profile.cpp
-    src/image_loader.cpp
+    src/profile/profile.cpp
+    src/image_loader/image_loader.cpp
     src/cli_options.cpp
-    src/runtime.cpp
+    src/runtime/runtime.cpp
 
     src/s100/s100_bus.cpp
     src/clock/system_clock.cpp
