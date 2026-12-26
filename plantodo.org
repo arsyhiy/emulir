@@ -1,0 +1,38 @@
+* план улучшений проекта
+- написать полный README.md
+- сделать .gitignore более чистым
+- проверить и улучшить cmakelists
+- довести до рабочего прототипа программа туда и обратно дискета все
+  нужное в utils/
+-  писать тесты (не все сразу)
+- teletyper можно оставить 
+- писать docs'ы
+
+
+* по src
+- main.cpp не надо
+** [] cli_options.cpp
+** [] cli_options.hpp
+** serial_bridge нету вопросов
+** s100_bus нету вопросов но нужно покрыть тестами
+** [] runtime.cpp
+** [] runtime.hpp
+** [] profile.cpp
+** [] profile.hpp
+** power_suply.cpp нету вопросов
+** [] machineBuilder.cpp
+** [] machineBuilder.hpp
+** [] image_loader.cpp
+** [] image_loader.hpp
+** [] cli_panel.cpp
+** [] cli_panel.hpp
+** [] frontpanel.cpp
+** [] frontpanel.hpp
+** cpu.cpp если только тест 
+** system_clock.cpp нету вопросов
+** altair_disk_card.cpp
+** burcon_dcd.cpp
+** s100_ram_card.cpp
+** s100_rom_card.cpp
+** s100_uart_card.cpp
+  

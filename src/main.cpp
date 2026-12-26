@@ -1,6 +1,6 @@
 #include "cli_options.hpp"
-#include "profile.hpp"
 #include "machine_builder.hpp"
+#include "profile.hpp"
 #include "runtime.hpp"
 
 using namespace altair;
@@ -8,7 +8,7 @@ using namespace altair;
 #include <iostream>
 #include <utility>
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   try {
     const Options options = parseArguments(argc, argv);
     Profile profile = makeProfile(options);
@@ -20,7 +20,7 @@ int main(int argc, char* argv[]) {
     runtime.runFrontPanel();
 
     return 0;
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Fatal error: " << e.what() << '\n';
     return 1;
   }
