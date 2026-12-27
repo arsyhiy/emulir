@@ -39,7 +39,6 @@ add_library(altair_core STATIC
     src/SerialBridge/serial_bridge.cpp
 
     src/cards/s100_ram_card.cpp
-    src/cards/s100_rom_card.cpp
     src/cards/s100_uart_card.cpp
     src/cards/altair_disk_card.cpp
     src/cpu/cpu.cpp
@@ -77,9 +76,6 @@ add_executable(altair-disk-test tests/altair_disk_test.cpp)
 target_link_libraries(altair-disk-test PRIVATE altair_core)
 add_test(NAME altair-disk-test COMMAND altair-disk-test)
 
-add_executable(burcon-dcd-test tests/burcon_dcd_test.cpp)
-target_link_libraries(burcon-dcd-test PRIVATE altair_core)
-add_test(NAME burcon-dcd-test COMMAND burcon-dcd-test)
 
 add_executable(serial-bridge-test tests/serial_bridge_test.cpp)
 target_link_libraries(serial-bridge-test PRIVATE altair_core)

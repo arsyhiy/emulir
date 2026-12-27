@@ -2,7 +2,6 @@
 
 #include "altair_disk_card.hpp"
 #include "cards/s100_ram_card.hpp"
-#include "cards/s100_rom_card.hpp"
 #include "cards/s100_uart_card.hpp"
 #include "s100/s100_bus.hpp"
 
@@ -55,21 +54,6 @@ void validateMachineConfig(const MachineConfig &config) {
     throw std::invalid_argument("RAM range exceeds 64 KiB address space");
   }
 
-  if (config.installROM) {
-    validateSlot(config.romSlot, "ROM slot");
-
-    if (config.romSize == 0) {
-      throw std::invalid_argument("ROM size must be greater than zero");
-    }
-
-    if (static_cast<std::uint32_t>(config.romBase) + config.romSize >
-        0x10000ULL) {
-      throw std::invalid_argument("ROM range exceeds 64 KiB address space");
-    }
-
-    requirePath(config.romPath, "ROM path");
-  }
-
   if (config.installUART) {
     validateSlot(config.uartSlot, "UART slot");
 
@@ -96,15 +80,6 @@ std::unique_ptr<Machine> buildMachine(const MachineConfig &config) {
       std::make_unique<s100::RAMCard>(config.ramBase, config.ramSize),
       "RAM card");
 
-  if (config.installROM) {
-    auto rom = std::make_unique<s100::ROMCard>(config.romBase, config.romSize);
-
-    if (!rom->loadFromFile(config.romPath.c_str())) {
-      throw std::runtime_error("cannot load firmware ROM");
-    }
-
-    installOrThrow(*bus, config.romSlot, std::move(rom), "ROM card");
-  }
 
   if (config.installUART) {
     installOrThrow(
@@ -242,8 +217,7 @@ std::unique_ptr<Machine> buildMachine(const MachineConfig &config) {
 //
 // std::unique_ptr<Machine> buildMachine(const MachineConfig& config) {
 //   validateMachineConfig(config);
-//
-//   auto bus = std::make_unique<s100::S100Bus>(config.slotCount);
+// //   auto bus = std::make_unique<s100::S100Bus>(config.slotCount);
 //
 //   // RAM — обязательна.
 //   installOrThrow(*bus, config.ramSlot,
