@@ -31,6 +31,6 @@
 ** cpu.cpp если только тест 
 ** system_clock.cpp нету вопросов
 ** [x] altair_disk_card.cpp
-** s100_ram_card.cpp
+** [x] s100_ram_card.cpp
 ** s100_uart_card.cpp
   

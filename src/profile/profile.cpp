@@ -2,7 +2,7 @@
 
 #include "altair.hpp"
 #include "altair_boot_rom.hpp"
-#include "altair_disk_card.hpp"
+#include "cards/altair_disk_card.hpp"
 #include "image_louder.hpp"
 
 #include <algorithm>

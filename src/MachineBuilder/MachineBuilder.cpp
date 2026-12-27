@@ -1,6 +1,6 @@
 #include "machine_builder.hpp"
 
-#include "altair_disk_card.hpp"
+#include "cards/altair_disk_card.hpp"
 #include "cards/s100_ram_card.hpp"
 #include "cards/s100_uart_card.hpp"
 #include "s100/s100_bus.hpp"

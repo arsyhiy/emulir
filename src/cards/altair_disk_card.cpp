@@ -1,5 +1,5 @@
 
-#include "altair_disk_card.hpp"
+#include "cards/altair_disk_card.hpp"
 
 #include <algorithm>
 #include <cstdint>
