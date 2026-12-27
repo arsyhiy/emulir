@@ -1,6 +1,6 @@
 #pragma once
 
-#include "power_suply.hpp"
+#include "powersuply/power_suply.hpp"
 #include "s100/s100_bus.hpp"
 
 #include <cstdint>

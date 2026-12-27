@@ -2,6 +2,7 @@
 - написать полный README.md
 - сделать .gitignore более чистым
 - проверить и улучшить cmakelists
+- написать удобный Makefile
 - довести до рабочего прототипа программа туда и обратно дискета все
   нужное в utils/
 -  писать тесты (не все сразу)
@@ -11,26 +12,23 @@
 
 * по src
 - main.cpp не надо
-** [] cli_options.cpp
-** [] cli_options.hpp
+** cli_options.cpp
+пересмотреть свой взгляд на cli
 ** serial_bridge нету вопросов
 ** s100_bus нету вопросов но нужно покрыть тестами
-** [] runtime.cpp
-** [] runtime.hpp
-** [] profile.cpp
-** [] profile.hpp
-** power_suply.cpp нету вопросов
-** [] machineBuilder.cpp
-** [] machineBuilder.hpp
-** [] image_loader.cpp
-** [] image_loader.hpp
-** [] cli_panel.cpp
-** [] cli_panel.hpp
-** [] frontpanel.cpp
-** [] frontpanel.hpp
-** cpu.cpp если только тест 
-** system_clock.cpp нету вопросов
-** [x] altair_disk_card.cpp
-** [x] s100_ram_card.cpp
-** s100_uart_card.cpp
-  
+** [x] runtime
+** profile
+пересмотреть как работает профиль 
+** power_suply нету вопросов
+** [x] machineBuilder
+** [x] image_loader
+** cli_panel
+пересмотреть cli_panel
+** frontpanel
+пересмотреть frontpanel
+** cpu если только тест 
+** system_clock нету вопросов
+** [x] altair_disk_card
+** [x] s100_ram_card
+** [x] s100_uart_card
+

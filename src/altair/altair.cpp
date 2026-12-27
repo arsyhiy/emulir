@@ -1,4 +1,4 @@
-#include "altair.hpp"
+#include "altair/altair.hpp"
 
 #include <stdexcept>
 #include <utility>

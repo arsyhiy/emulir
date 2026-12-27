@@ -24,18 +24,18 @@ set(THIRD_PARTY_INCLUDE_DIR ${PROJECT_SOURCE_DIR}/third_party/8080)
 
 # --- Core: bus, cards, clock, power, frontpanel, bridge, machine ---
 add_library(altair_core STATIC
-    src/altair.cpp
+    src/altair/altair.cpp
     src/MachineBuilder/MachineBuilder.cpp
     src/profile/profile.cpp
-    src/image_loader/image_loader.cpp
-    src/cli_options.cpp
+    src/altair/image_loader.cpp
+    src/cli/cli_options.cpp
     src/runtime/runtime.cpp
 
     src/s100/s100_bus.cpp
     src/clock/system_clock.cpp
     src/power/power_suply.cpp
     src/frontpanel/frontpanel.cpp
-    src/frontpanel/cli_panel.cpp
+    src/cli/cli_panel.cpp
     src/SerialBridge/serial_bridge.cpp
 
     src/cards/s100_ram_card.cpp

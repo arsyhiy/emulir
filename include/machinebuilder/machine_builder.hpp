@@ -1,7 +1,7 @@
 #pragma once
 
-#include "altair.hpp"
-#include "machine_config.hpp"
+#include "altair/altair.hpp"
+#include "profile/machine_config.hpp"
 
 #include <memory>
 

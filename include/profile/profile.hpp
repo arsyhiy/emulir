@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cli_options.hpp"
+#include "cli/cli_options.hpp"
 #include "machine_config.hpp"
 
 #include <cstdint>

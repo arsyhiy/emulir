@@ -1,4 +1,4 @@
-#include "image_louder.hpp"
+#include "altair/image_loader.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -10,7 +10,7 @@
 
 namespace altair {
 
-std::vector<std::uint8_t> loadImage(const std::string& path,
+std::vector<std::uint8_t> loadImage(const std::string &path,
                                     std::size_t maxSize) {
   std::ifstream input(path, std::ios::binary);
   if (!input) {

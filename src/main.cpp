@@ -1,7 +1,7 @@
-#include "cli_options.hpp"
-#include "machine_builder.hpp"
-#include "profile.hpp"
-#include "runtime.hpp"
+#include "cli/cli_options.hpp"
+#include "machinebuilder/machine_builder.hpp"
+#include "profile/profile.hpp"
+#include "runtime/runtime.hpp"
 
 using namespace altair;
 #include <exception>
