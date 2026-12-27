@@ -42,7 +42,6 @@ add_library(altair_core STATIC
     src/cards/s100_rom_card.cpp
     src/cards/s100_uart_card.cpp
     src/cards/altair_disk_card.cpp
-    src/cards/burcon_dcd.cpp
     src/cpu/cpu.cpp
     third_party/8080/i8080.c
 )
