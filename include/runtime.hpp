@@ -14,8 +14,8 @@ public:
   Runtime(std::unique_ptr<Machine> machine, Profile profile);
   ~Runtime();
 
-  Runtime(const Runtime&) = delete;
-  Runtime& operator=(const Runtime&) = delete;
+  Runtime(const Runtime &) = delete;
+  Runtime &operator=(const Runtime &) = delete;
 
   void start();
   void runFrontPanel();

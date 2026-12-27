@@ -7,11 +7,12 @@
 
 namespace altair {
 
-void printUsage(const char* executable) {
+void printUsage(const char *executable) {
   std::cout
       << "Usage: " << executable << " [options]\n\n"
       << "Options:\n"
-      << "  --profile <name>          legacy|basic-4k|basic-8k|burcon-cpm|altair-cpm\n"
+      << "  --profile <name>          "
+         "legacy|basic-4k|basic-8k|burcon-cpm|altair-cpm\n"
       << "  --basic                   Start the basic-4k profile\n"
       << "  --bootwith <file>         Directly load a BASIC image at 0x0000\n"
       << "  --burcon <disk-image>     Boot the burcon-cpm profile\n"
@@ -20,7 +21,7 @@ void printUsage(const char* executable) {
       << "  --help, -h                Show this help\n";
 }
 
-Options parseArguments(int argc, char* argv[]) {
+Options parseArguments(int argc, char *argv[]) {
   Options options;
 
   for (int i = 1; i < argc; ++i) {

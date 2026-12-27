@@ -30,8 +30,8 @@
 ** [] frontpanel.hpp
 ** cpu.cpp если только тест 
 ** system_clock.cpp нету вопросов
-** altair_disk_card.cpp
-** burcon_dcd.cpp
+** [x] altair_disk_card.cpp
+** [] burcon_dcd.cpp
 ** s100_ram_card.cpp
 ** s100_rom_card.cpp
 ** s100_uart_card.cpp

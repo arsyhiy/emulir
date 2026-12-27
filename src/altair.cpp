@@ -4,19 +4,16 @@
 #include <utility>
 namespace altair {
 
-Machine::Machine(std::unique_ptr<s100::S100Bus> bus,
-                 std::unique_ptr<CPU> cpu,
+Machine::Machine(std::unique_ptr<s100::S100Bus> bus, std::unique_ptr<CPU> cpu,
                  std::unique_ptr<SystemClock> clock,
                  std::unique_ptr<PowerSupply> power,
                  std::unique_ptr<FrontPanel> panel)
-    : bus_(std::move(bus)),
-      cpu_(std::move(cpu)),
-      clock_(std::move(clock)),
-      power_(std::move(power)),
-      panel_(std::move(panel)) {}
+    : bus_(std::move(bus)), cpu_(std::move(cpu)), clock_(std::move(clock)),
+      power_(std::move(power)), panel_(std::move(panel)) {}
 
 void Machine::powerOn() noexcept {
-  if (power_->isPowered()) return;
+  if (power_->isPowered())
+    return;
   power_->powerOn();
   clock_->start();
   bus_->reset();
@@ -28,9 +25,7 @@ void Machine::powerOff() noexcept {
   power_->powerOff();
 }
 
-bool Machine::isPowered() const noexcept {
-  return power_->isPowered();
-}
+bool Machine::isPowered() const noexcept { return power_->isPowered(); }
 
 void Machine::reset() noexcept {
   clock_->reset();
@@ -56,7 +51,8 @@ unsigned long Machine::step() {
 }
 
 void Machine::run(std::size_t cycles) {
-  if (!power_->isPowered()) return;
+  if (!power_->isPowered())
+    return;
   for (std::size_t i = 0; i < cycles && !cpu_->halted(); ++i) {
     step();
   }
