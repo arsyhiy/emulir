@@ -16,16 +16,16 @@
 namespace altair {
 namespace {
 
-constexpr std::size_t kBurconBootstrapSize = 0x100;
-constexpr std::uint16_t kBurconLoadAddress = 0xFF00;
+// constexpr std::size_t kBurconBootstrapSize = 0x100;
+// constexpr std::uint16_t kBurconLoadAddress = 0xFF00;
 constexpr std::uint16_t kAltairCpmStartAddress = 0xFF00;
-constexpr const char *kBurconBootstrapPath = "burcon/dbl.bin";
-constexpr std::string_view kBasic40Marker = "4K BASIC 4.0";
+// constexpr const char *kBurconBootstrapPath = "burcon/dbl.bin";
+// constexpr std::string_view kBasic40Marker = "4K BASIC 4.0";
 
-bool hasBasic40Marker(const std::vector<std::uint8_t> &image) {
-  return std::search(image.begin(), image.end(), kBasic40Marker.begin(),
-                     kBasic40Marker.end()) != image.end();
-}
+// bool hasBasic40Marker(const std::vector<std::uint8_t> &image) {
+//   return std::search(image.begin(), image.end(), kBasic40Marker.begin(),
+//                      kBasic40Marker.end()) != image.end();
+// }
 
 void validateOptions(const Options &options) {
   if (!options.profileName.empty() && options.profileName != "legacy" &&
@@ -35,13 +35,13 @@ void validateOptions(const Options &options) {
     throw std::invalid_argument("unknown profile: " + options.profileName);
   }
 
-  if (!options.altairDisk1Path.empty() && options.altairDiskPath.empty()) {
+  if (!options.diskBpath.empty() && options.diskApath.empty()) {
     throw std::invalid_argument("--altair-disk1 requires --altair-cpm");
   }
 
   if (!options.profileName.empty() && options.profileName == "legacy" &&
       (!options.imagePath.empty() || !options.burconDiskPath.empty() ||
-       !options.altairDiskPath.empty() || options.basicMode)) {
+       !options.diskApath.empty() || options.basicMode)) {
     throw std::invalid_argument(
         "legacy profile cannot be combined with boot options");
   }
@@ -75,48 +75,48 @@ std::filesystem::path copyDiskImage(const std::string &source,
   return target;
 }
 
-Profile makeBurconProfile(const Options &options) {
-  Profile profile;
-  profile.kind = ProfileKind::BurconCpm;
-  profile.label = "Burcon CP/M bootstrap";
-  profile.image = loadImage(kBurconBootstrapPath);
+// Profile makeBurconProfile(const Options &options) {
+//   Profile profile;
+//   profile.kind = ProfileKind::BurconCpm;
+//   profile.label = "Burcon CP/M bootstrap";
+//   profile.image = loadImage(kBurconBootstrapPath);
+//
+//   if (profile.image.size() != kBurconBootstrapSize) {
+//     throw std::runtime_error("Burcon bootstrap must be exactly 256 bytes");
+//   }
+//
+//   profile.loadAddress = kBurconLoadAddress;
+//   profile.startAddress = kBurconLoadAddress;
+//   profile.senseSwitches = 0x00;
+//
+//   const auto disk = copyDiskImage(options.burconDiskPath, "burcon");
+//   profile.displayImagePath = disk.string();
+//
+//   auto &config = profile.config;
+//   config.ramBase = 0x0000;
+//   config.ramSize = 0x10000;
+//   config.uartBasePort = 0x10;
+//   config.installDisk = true;
+//   config.diskPath = disk.string();
+//
+//   return profile;
+// }
 
-  if (profile.image.size() != kBurconBootstrapSize) {
-    throw std::runtime_error("Burcon bootstrap must be exactly 256 bytes");
-  }
-
-  profile.loadAddress = kBurconLoadAddress;
-  profile.startAddress = kBurconLoadAddress;
-  profile.senseSwitches = 0x00;
-
-  const auto disk = copyDiskImage(options.burconDiskPath, "burcon");
-  profile.displayImagePath = disk.string();
-
-  auto &config = profile.config;
-  config.ramBase = 0x0000;
-  config.ramSize = 0x10000;
-  config.uartBasePort = 0x10;
-  config.installDisk = true;
-  config.diskPath = disk.string();
-
-  return profile;
-}
-
-Profile makeAltairCpmProfile(const Options &options) {
+Profile makeCpm22Profile(const Options &options) {
   Profile profile;
   profile.kind = ProfileKind::AltairCpm;
   profile.label = "Altair 88-DISK ROM CP/M";
 
-  validateDiskImage(options.altairDiskPath);
+  validateDiskImage(options.diskApath);
 
-  if (!options.altairDisk1Path.empty()) {
-    validateDiskImage(options.altairDisk1Path);
+  if (!options.diskBpath.empty()) {
+    validateDiskImage(options.diskBpath);
   }
 
   profile.startAddress = kAltairCpmStartAddress;
   profile.senseSwitches = 0x00;
 
-  const auto disk = copyDiskImage(options.altairDiskPath, "altair-a");
+  const auto disk = copyDiskImage(options.diskApath, "altair-a");
   profile.displayImagePath = disk.string();
 
   auto &config = profile.config;
@@ -126,57 +126,52 @@ Profile makeAltairCpmProfile(const Options &options) {
   config.installDisk = true;
   config.diskPath = disk.string();
 
-  if (!options.altairDisk1Path.empty()) {
-    config.disk1Path =
-        copyDiskImage(options.altairDisk1Path, "altair-b").string();
+  if (!options.diskBpath.empty()) {
+    config.disk1Path = copyDiskImage(options.diskBpath, "altair-b").string();
   }
 
   return profile;
 }
 
-Profile makeBasicProfile(const Options &options, bool eightK) {
-  Profile profile;
-  profile.kind = eightK ? ProfileKind::Basic8k : ProfileKind::Basic4k;
-  profile.label = eightK ? "Altair BASIC 8K" : "Altair BASIC 4K";
+// Profile makeBasicProfile(const Options &options, bool eightK) {
+//   Profile profile;
+//   profile.kind = eightK ? ProfileKind::Basic8k : ProfileKind::Basic4k;
+//   profile.label = eightK ? "Altair BASIC 8K" : "Altair BASIC 4K";
+//
+//   if (!options.imagePath.empty()) {
+//     profile.image = loadImage(options.imagePath);
+//     const bool detected4k = hasBasic40Marker(profile.image);
+//
+//     if (detected4k == eightK) {
+//       throw std::invalid_argument(
+//           "BASIC image does not match the selected profile");
+//     }
+//   }
+//
+//   profile.loadAddress = 0x0000;
+//   profile.startAddress = 0x0000;
+//   profile.senseSwitches = eightK ? 0x38 : 0x00;
+//   profile.displayImagePath = options.imagePath;
+//
+//   auto &config = profile.config;
+//   config.ramBase = 0x0000;
+//   config.ramSize = eightK ? 0x2000 : 0x1000;
+//   config.mits88SIO = !eightK;
+//   config.uartBasePort = eightK ? 0x10 : 0x00;
+//
+//   return profile;
+// }
 
-  if (!options.imagePath.empty()) {
-    profile.image = loadImage(options.imagePath);
-    const bool detected4k = hasBasic40Marker(profile.image);
-
-    if (detected4k == eightK) {
-      throw std::invalid_argument(
-          "BASIC image does not match the selected profile");
-    }
-  }
-
-  profile.loadAddress = 0x0000;
-  profile.startAddress = 0x0000;
-  profile.senseSwitches = eightK ? 0x38 : 0x00;
-  profile.displayImagePath = options.imagePath;
-
-  auto &config = profile.config;
-  config.ramBase = 0x0000;
-  config.ramSize = eightK ? 0x2000 : 0x1000;
-  config.mits88SIO = !eightK;
-  config.uartBasePort = eightK ? 0x10 : 0x00;
-
-  return profile;
-}
-
-Profile makeLegacyProfile() {
+Profile makeDefaultProfile() {
+  // TODO: переделать в базовый профиль
   Profile profile;
   profile.kind = ProfileKind::LegacyFirmware;
   profile.label = "Legacy firmware";
   profile.senseSwitches = 0xFF;
 
   auto &config = profile.config;
-  config.ramBase = 0x3000;
-  config.ramSize = 0xD000;
-  config.installROM = true;
-  config.romSlot = 2;
-  config.romBase = 0x0000;
-  config.romSize = 0x1000;
-  config.romPath = "build/basic.rom";
+  config.ramBase = 0x0000;
+  config.ramSize = 0x10000;
 
   return profile;
 }
@@ -186,24 +181,26 @@ Profile makeLegacyProfile() {
 Profile makeProfile(const Options &options) {
   validateOptions(options);
 
-  if (options.profileName == "burcon-cpm" || !options.burconDiskPath.empty()) {
-    return makeBurconProfile(options);
+  // if (options.profileName == "burcon-cpm" || !options.burconDiskPath.empty())
+  // {
+  //   return makeBurconProfile(options);
+  // }
+  //
+  if (options.profileName == "cpm22" || !options.diskApath.empty()) {
+    return makeCpm22Profile(options);
   }
+  //
+  // if (options.profileName == "basic-8k") {
+  //   return makeBasicProfile(options, true);
+  // }
+  //
+  // if (options.profileName == "basic-4k" || options.basicMode ||
+  //     !options.imagePath.empty()) {
+  //   return makeBasicProfile(options, false);
+  // }
 
-  if (options.profileName == "altair-cpm" || !options.altairDiskPath.empty()) {
-    return makeAltairCpmProfile(options);
-  }
-
-  if (options.profileName == "basic-8k") {
-    return makeBasicProfile(options, true);
-  }
-
-  if (options.profileName == "basic-4k" || options.basicMode ||
-      !options.imagePath.empty()) {
-    return makeBasicProfile(options, false);
-  }
-
-  return makeLegacyProfile();
+  return makeDefaultProfile(); // TODO: первратить в базовый режим если не
+                               // выбран конкретный заготовленный
 }
 
 void applyProfile(Machine &machine, const Profile &profile) {

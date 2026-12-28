@@ -9,8 +9,10 @@ struct Options {
   std::string profileName;
   std::string imagePath;
   std::string burconDiskPath;
-  std::string altairDiskPath;
-  std::string altairDisk1Path;
+  // std::string altairDiskPath;
+  // std::string altairDisk1Path;
+  std::string diskApath;
+  std::string diskBpath;
 };
 
 void printUsage(const char *executable);

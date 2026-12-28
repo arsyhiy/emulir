@@ -31,35 +31,60 @@ Options parseArguments(int argc, char *argv[]) {
       printUsage(argv[0]);
       std::exit(0);
     }
-    if (argument == "--profile") {
-      if (i + 1 >= argc) {
-        throw std::invalid_argument("--profile requires a profile name");
-      }
-      options.profileName = argv[++i];
-      continue;
-    }
-    if (argument == "--basic") {
-      options.basicMode = true;
-      continue;
-    }
-    if (argument == "--burcon" || argument == "--altair-cpm" ||
-        argument == "--altair-disk1" || argument == "--bootwith") {
+    // if (argument == "--profile") {
+    //   if (i + 1 >= argc) {
+    //     throw std::invalid_argument("--profile requires a profile name");
+    //   }
+    //   options.profileName = argv[++i];
+    //   continue;
+    // }
+    // if (argument == "--basic") {
+    //   options.basicMode = true;
+    //   continue;
+    // }
+
+    // if (argument == "--burcon" || argument == "--altair-cpm" ||
+    //     argument == "--altair-disk1" || argument == "--bootwith") {
+    //   if (i + 1 >= argc) {
+    //     throw std::invalid_argument(argument + " requires a path");
+    //   }
+    //   const std::string path = argv[++i];
+    //   if (argument == "--burcon") {
+    //     options.burconDiskPath = path;
+    //   } else if (argument == "--altair-cpm") {
+    //     options.altairDiskPath = path;
+    //   } else if (argument == "--altair-disk1") {
+    //     options.altairDisk1Path = path;
+    //   } else {
+    //     options.imagePath = path;
+    //     options.basicMode = true;
+    //   }
+    //   continue;
+    // }
+    if (argument == "--cpm22") {
       if (i + 1 >= argc) {
         throw std::invalid_argument(argument + " requires a path");
       }
       const std::string path = argv[++i];
-      if (argument == "--burcon") {
-        options.burconDiskPath = path;
-      } else if (argument == "--altair-cpm") {
-        options.altairDiskPath = path;
-      } else if (argument == "--altair-disk1") {
-        options.altairDisk1Path = path;
-      } else {
-        options.imagePath = path;
-        options.basicMode = true;
+      if (argument == "--cpm22") {
+        options.diskApath = path;
+      } else if (argument == "--diskB") {
+        options.diskBpath = path;
       }
       continue;
     }
+
+    if (argument == "--custom") {
+      // TODO: добавить кастомный режим который принимает  заранее не
+      // определлный размер аргументов
+      //  options.basicMode = true;
+      continue;
+    }
+
+    // else{
+    //   options.cleanmode = true;
+    //   continue;
+    // }
 
     throw std::invalid_argument("unknown argument: " + argument);
   }
