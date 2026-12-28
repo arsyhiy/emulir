@@ -6,6 +6,9 @@
 #include <atomic>
 #include <memory>
 #include <thread>
+#include <condition_variable>
+
+#include <mutex>
 
 namespace altair {
 
@@ -21,6 +24,11 @@ public:
   void runFrontPanel();
   void stop() noexcept;
 
+  void runCPU();
+  void stopCPU();
+  void singleStep();
+
+
 private:
   std::unique_ptr<Machine> machine_;
   Profile profile_;
@@ -29,6 +37,13 @@ private:
   std::atomic<bool> stopBridge_{false};
   std::thread cpuThread_;
   std::thread bridgeThread_;
+
+
+  std::mutex cpuMutex_;
+  std::condition_variable cpuCV_;
+
+  bool cpuRunning_ = false;
+  bool stepRequested_ = false;
 };
 
 } // namespace altair

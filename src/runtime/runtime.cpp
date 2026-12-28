@@ -60,6 +60,62 @@ Runtime::Runtime(std::unique_ptr<Machine> machine, Profile profile)
 
 Runtime::~Runtime() { stop(); }
 
+
+
+
+
+
+void Runtime::runCPU() {
+    {
+        std::lock_guard<std::mutex> lock(cpuMutex_);
+        cpuRunning_ = true;
+        stepRequested_ = false;
+    }
+
+    cpuCV_.notify_one();
+}
+
+void Runtime::stopCPU() {
+    {
+        std::lock_guard<std::mutex> lock(cpuMutex_);
+        cpuRunning_ = false;
+        stepRequested_ = false;
+    }
+}
+
+// void Runtime::stop() noexcept {
+//     stopCPU_.store(true);
+//     stopBridge_.store(true);
+// 
+//     cpuCV_.notify_all();
+// 
+//     if (cpuThread_.joinable()) {
+//         cpuThread_.join();
+//     }
+// 
+//     if (bridgeThread_.joinable()) {
+//         bridgeThread_.join();
+//     }
+// 
+//     if (machine_) {
+//         machine_->powerOff();
+//     }
+// }
+
+void Runtime::singleStep() {
+    {
+        std::lock_guard<std::mutex> lock(cpuMutex_);
+
+        if (cpuRunning_) {
+            return;
+        }
+
+        stepRequested_ = true;
+    }
+
+    cpuCV_.notify_one();
+}
+
 void Runtime::start() {
   if (!machine_) {
     throw std::logic_error("Runtime::start called with null machine");
@@ -85,19 +141,64 @@ void Runtime::start() {
     }
   });
 
-  const std::uint16_t startAddress = profile_.startAddress;
-  cpuThread_ = std::thread([this, startAddress]() {
+  // const std::uint16_t startAddress = profile_.startAddress;
+  // cpuThread_ = std::thread([this, startAddress]() {
+  //   try {
+  //     machine_->start(startAddress);
+  //     while (!stopCPU_.load() && !machine_->cpu().halted()) {
+  //       machine_->step();
+  //       std::this_thread::yield();
+  //     }
+  //   } catch (const std::exception &e) {
+  //     std::cerr << "CPU error: " << e.what() << '\n';
+  //     stopCPU_.store(true);
+  //   }
+  // });
+
+const std::uint16_t startAddress = profile_.startAddress;
+
+machine_->start(startAddress);
+
+cpuThread_ = std::thread([this]() {
     try {
-      machine_->start(startAddress);
-      while (!stopCPU_.load() && !machine_->cpu().halted()) {
-        machine_->step();
-        std::this_thread::yield();
-      }
+        while (!stopCPU_.load()) {
+            std::unique_lock<std::mutex> lock(cpuMutex_);
+
+            cpuCV_.wait(lock, [this]() {
+                return stopCPU_.load() || cpuRunning_ || stepRequested_;
+            });
+
+            if (stopCPU_.load()) {
+                break;
+            }
+
+            if (machine_->cpu().halted()) {
+                cpuRunning_ = false;
+                stepRequested_ = false;
+                continue;
+            }
+
+            const bool singleStep = stepRequested_;
+
+            if (singleStep) {
+                stepRequested_ = false;
+            }
+
+            lock.unlock();
+
+            machine_->step();
+
+            if (singleStep) {
+                continue;
+            }
+
+            std::this_thread::yield();
+        }
     } catch (const std::exception &e) {
-      std::cerr << "CPU error: " << e.what() << '\n';
-      stopCPU_.store(true);
+        std::cerr << "CPU error: " << e.what() << '\n';
+        stopCPU_.store(true);
     }
-  });
+});
 
   machine_->frontPanel().powerOn();
 
@@ -106,25 +207,41 @@ void Runtime::start() {
   std::cout << "Type 'q' in the front panel to quit.\n\n";
 }
 
+// void Runtime::runFrontPanel() {
+//   CLIFrontPanel panel(machine_->bus());
+//   panel.run();
+// }
+
 void Runtime::runFrontPanel() {
-  CLIFrontPanel panel(machine_->bus());
-  panel.run();
+    start();
+
+    CLIFrontPanel panel(
+        machine_->bus(),
+        [this]() { runCPU(); },
+        [this]() { stopCPU(); },
+        [this]() { singleStep(); }
+    );
+
+    panel.run();
 }
 
 void Runtime::stop() noexcept {
-  stopCPU_.store(true);
-  stopBridge_.store(true);
+    stopCPU_.store(true);
+    stopBridge_.store(true);
 
-  if (cpuThread_.joinable()) {
-    cpuThread_.join();
-  }
-  if (bridgeThread_.joinable()) {
-    bridgeThread_.join();
-  }
+    cpuCV_.notify_all();
 
-  if (machine_) {
-    machine_->powerOff();
-  }
+    if (cpuThread_.joinable()) {
+        cpuThread_.join();
+    }
+
+    if (bridgeThread_.joinable()) {
+        bridgeThread_.join();
+    }
+
+    if (machine_) {
+        machine_->powerOff();
+    }
 }
 
 } // namespace altair
