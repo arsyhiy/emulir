@@ -3,9 +3,9 @@
 #include "s100/s100_bus.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
-#include <functional>
 
 namespace altair {
 
@@ -14,13 +14,8 @@ namespace altair {
 // execution
 class CLIFrontPanel {
 public:
-  // explicit CLIFrontPanel(s100::S100Bus &bus);
-CLIFrontPanel(
-    s100::S100Bus &bus,
-    std::function<void()> run,
-    std::function<void()> stop,
-    std::function<void()> step
-);
+  CLIFrontPanel(s100::S100Bus &bus, std::function<void()> run,
+                std::function<void()> stop, std::function<void()> step);
 
   // Run the interactive CLI loop
   void run();
@@ -47,11 +42,9 @@ private:
   void cmdLoad(const std::vector<std::string> &args);
   void cmdQuit(const std::vector<std::string> &args);
 
-
-
-std::function<void()> runCPU_;
-std::function<void()> stopCPU_;
-std::function<void()> singleStep_;
+  std::function<void()> runCPU_;
+  std::function<void()> stopCPU_;
+  std::function<void()> singleStep_;
 };
 
 } // namespace altair

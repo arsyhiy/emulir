@@ -15,8 +15,8 @@ int main(int argc, char *argv[]) {
 
     auto machine = buildMachine(profile.config);
 
-Runtime runtime(std::move(machine), std::move(profile));
-runtime.runFrontPanel();
+    Runtime runtime(std::move(machine), std::move(profile));
+    runtime.runFrontPanel();
     runtime.runFrontPanel();
 
     return 0;

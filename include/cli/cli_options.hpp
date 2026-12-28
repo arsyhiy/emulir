@@ -8,9 +8,6 @@ struct Options {
   bool basicMode = false;
   std::string profileName;
   std::string imagePath;
-  std::string burconDiskPath;
-  // std::string altairDiskPath;
-  // std::string altairDisk1Path;
   std::string diskApath;
   std::string diskBpath;
 };

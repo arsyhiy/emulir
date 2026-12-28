@@ -7,18 +7,11 @@
 
 namespace altair {
 
-// CLIFrontPanel::CLIFrontPanel(s100::S100Bus &bus) : bus_(bus), running_(false) {}
-CLIFrontPanel::CLIFrontPanel(
-    s100::S100Bus &bus,
-    std::function<void()> run,
-    std::function<void()> stop,
-    std::function<void()> step
-)
-    : bus_(bus),
-      running_(false),
-      runCPU_(std::move(run)),
-      stopCPU_(std::move(stop)),
-      singleStep_(std::move(step)) {}
+CLIFrontPanel::CLIFrontPanel(s100::S100Bus &bus, std::function<void()> run,
+                             std::function<void()> stop,
+                             std::function<void()> step)
+    : bus_(bus), running_(false), runCPU_(std::move(run)),
+      stopCPU_(std::move(stop)), singleStep_(std::move(step)) {}
 
 void CLIFrontPanel::run() {
   running_ = true;
@@ -53,10 +46,10 @@ void CLIFrontPanel::printHelp() const {
             << "  l <file> <addr>  Load program file\n"
             << "  s                Show status\n"
             << "  h                Help\n"
-  << "  q                Quit\n\n"
-  << "  run              Run CPU\n"
-<< "  stop             Stop CPU\n"
-  << "  step             Execute one instruction\n";
+            << "  q                Quit\n\n"
+            << "  run              Run CPU\n"
+            << "  stop             Stop CPU\n"
+            << "  step             Execute one instruction\n";
 }
 
 std::vector<std::string> CLIFrontPanel::parseCommand(const std::string &input) {
@@ -88,18 +81,18 @@ void CLIFrontPanel::executeCommand(const std::vector<std::string> &tokens) {
     cmdLoad(tokens);
   } else if (cmd == "q" || cmd == "quit") {
     cmdQuit(tokens);
-} else if (cmd == "run") {
+  } else if (cmd == "run") {
     runCPU_();
     std::cout << "CPU running\n";
 
-} else if (cmd == "stop") {
+  } else if (cmd == "stop") {
     stopCPU_();
     std::cout << "CPU stopped\n";
 
-} else if (cmd == "step" || cmd == "singlestep") {
+  } else if (cmd == "step" || cmd == "singlestep") {
     singleStep_();
     std::cout << "Single step requested\n";
-  }else {
+  } else {
     std::cout << "Unknown command: " << cmd << " (type 'h' for help)\n";
   }
 }

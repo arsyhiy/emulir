@@ -4,9 +4,9 @@
 #include "profile/profile.hpp"
 
 #include <atomic>
+#include <condition_variable>
 #include <memory>
 #include <thread>
-#include <condition_variable>
 
 #include <mutex>
 
@@ -28,7 +28,6 @@ public:
   void stopCPU();
   void singleStep();
 
-
 private:
   std::unique_ptr<Machine> machine_;
   Profile profile_;
@@ -37,7 +36,6 @@ private:
   std::atomic<bool> stopBridge_{false};
   std::thread cpuThread_;
   std::thread bridgeThread_;
-
 
   std::mutex cpuMutex_;
   std::condition_variable cpuCV_;

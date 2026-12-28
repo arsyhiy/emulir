@@ -16,16 +16,7 @@
 namespace altair {
 namespace {
 
-// constexpr std::size_t kBurconBootstrapSize = 0x100;
-// constexpr std::uint16_t kBurconLoadAddress = 0xFF00;
 constexpr std::uint16_t kAltairCpmStartAddress = 0xFF00;
-// constexpr const char *kBurconBootstrapPath = "burcon/dbl.bin";
-// constexpr std::string_view kBasic40Marker = "4K BASIC 4.0";
-
-// bool hasBasic40Marker(const std::vector<std::uint8_t> &image) {
-//   return std::search(image.begin(), image.end(), kBasic40Marker.begin(),
-//                      kBasic40Marker.end()) != image.end();
-// }
 
 void validateOptions(const Options &options) {
   if (!options.profileName.empty() && options.profileName != "legacy" &&
@@ -40,8 +31,8 @@ void validateOptions(const Options &options) {
   }
 
   if (!options.profileName.empty() && options.profileName == "legacy" &&
-      (!options.imagePath.empty() || !options.burconDiskPath.empty() ||
-       !options.diskApath.empty() || options.basicMode)) {
+      (!options.imagePath.empty() || !options.diskApath.empty() ||
+       options.basicMode)) {
     throw std::invalid_argument(
         "legacy profile cannot be combined with boot options");
   }
@@ -74,33 +65,6 @@ std::filesystem::path copyDiskImage(const std::string &source,
 
   return target;
 }
-
-// Profile makeBurconProfile(const Options &options) {
-//   Profile profile;
-//   profile.kind = ProfileKind::BurconCpm;
-//   profile.label = "Burcon CP/M bootstrap";
-//   profile.image = loadImage(kBurconBootstrapPath);
-//
-//   if (profile.image.size() != kBurconBootstrapSize) {
-//     throw std::runtime_error("Burcon bootstrap must be exactly 256 bytes");
-//   }
-//
-//   profile.loadAddress = kBurconLoadAddress;
-//   profile.startAddress = kBurconLoadAddress;
-//   profile.senseSwitches = 0x00;
-//
-//   const auto disk = copyDiskImage(options.burconDiskPath, "burcon");
-//   profile.displayImagePath = disk.string();
-//
-//   auto &config = profile.config;
-//   config.ramBase = 0x0000;
-//   config.ramSize = 0x10000;
-//   config.uartBasePort = 0x10;
-//   config.installDisk = true;
-//   config.diskPath = disk.string();
-//
-//   return profile;
-// }
 
 Profile makeCpm22Profile(const Options &options) {
   Profile profile;
@@ -181,15 +145,10 @@ Profile makeDefaultProfile() {
 Profile makeProfile(const Options &options) {
   validateOptions(options);
 
-  // if (options.profileName == "burcon-cpm" || !options.burconDiskPath.empty())
-  // {
-  //   return makeBurconProfile(options);
-  // }
-  //
   if (options.profileName == "cpm22" || !options.diskApath.empty()) {
     return makeCpm22Profile(options);
   }
-  //
+
   // if (options.profileName == "basic-8k") {
   //   return makeBasicProfile(options, true);
   // }
@@ -200,7 +159,7 @@ Profile makeProfile(const Options &options) {
   // }
 
   return makeDefaultProfile(); // TODO: первратить в базовый режим если не
-                               // выбран конкретный заготовленный
+                               // выбран конкретный profile
 }
 
 void applyProfile(Machine &machine, const Profile &profile) {
